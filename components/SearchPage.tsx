@@ -171,6 +171,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   const [loading, setLoading]   = useState(false);
   const [locating, setLocating] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [searchText, setSearchText] = useState('');
   const [addressOpen, setAddressOpen] = useState(false);
   const [addressInput, setAddressInput] = useState('');
   const [error, setError]       = useState<string | null>(
@@ -284,7 +285,9 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     setLoading(true); setError(null); setPageSize(12);
     try {
       const found = await searchPlaces(q, lat, lon, rad);
-      if (id === searchId.current) { setResults(found); setSourceDown(false); }
+      if (id !== searchId.current) return;
+      setResults(found); setSourceDown(false);
+      return found;
     } catch {
       if (id !== searchId.current) return;
       setResults([]); setSourceDown(true);
@@ -293,8 +296,14 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   }, []);
 
   const handleTabClick = (idx: number) => {
-    setActiveTab(idx);
+    setActiveTab(idx); setSearchText('');
     doSearch(visibleCats[idx]?.filter ?? '', latitude, longitude, radius);
+  };
+
+  const handleSearch = async (text: string) => {
+    setSearchText(text);
+    const found = await doSearch(text.toLowerCase(), latitude, longitude, radius);
+    if (found?.length === 0) geocodeAndSearch(text, 'Nie znaleziono w pobliżu takiego miejsca ani takiego adresu.');
   };
 
   const handleGeolocate = () => {
@@ -313,7 +322,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
           const lbl = [a?.suburb ?? a?.neighbourhood, a?.city ?? a?.town].filter(Boolean).join(', ');
           if (lbl) setLocationLabel(lbl);
         }).catch(() => {});
-      doSearch(visibleCats[activeTab]?.filter ?? '', lat, lon, radius);
+      doSearch(searchText.toLowerCase() || (visibleCats[activeTab]?.filter ?? ''), lat, lon, radius);
     }, () => { setLocating(false); setAddressOpen(true); }, { timeout: 8000 });
   };
 
@@ -323,7 +332,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     geocodeAndSearch(addressInput);
   };
 
-  const geocodeAndSearch = async (query: string) => {
+  const geocodeAndSearch = async (query: string, notFound = 'Nie znaleziono podanego adresu.') => {
     setLocating(true); setError(null);
     try {
       const params = new URLSearchParams({ q: query, format: 'json', limit: '1', 'accept-language': 'pl' });
@@ -334,9 +343,9 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
       const lon = String(parseFloat(data[0].lon).toFixed(6));
       setLatitude(lat); setLongitude(lon);
       setLocationLabel(data[0].display_name.split(',').slice(0, 3).join(',').trim());
-      setAddressInput('');
+      setAddressInput(''); setSearchText('');
       doSearch(visibleCats[activeTab]?.filter ?? '', lat, lon, radius);
-    } catch { setError('Nie znaleziono podanego adresu.'); }
+    } catch { setError(notFound); }
     finally { setLocating(false); }
   };
 
@@ -464,8 +473,8 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
               {visibleCats.map((cat, i) => (
                 <button
                   key={cat.label}
-                  className={`nav-tab${activeTab === i ? ' active' : ''}`}
-                  aria-pressed={activeTab === i}
+                  className={`nav-tab${!searchText && activeTab === i ? ' active' : ''}`}
+                  aria-pressed={!searchText && activeTab === i}
                   onClick={() => handleTabClick(i)}
                 >
                   {cat.label}
@@ -516,7 +525,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         {error && <div className="error-bar">{error} <button onClick={() => setError(null)}>✕</button></div>}
 
         <AiSearchBar latitude={latitude} longitude={longitude} locationLabel={locationLabel}
-          onSearch={geocodeAndSearch} />
+          onSearch={handleSearch} />
 
         <button className={`open-now-btn${openNow ? ' active' : ''}`} aria-expanded={openNow} onClick={() => setOpenNow(o => !o)}>
           <span className="open-dot-mini open" /> Otwarte teraz
@@ -536,7 +545,14 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         </div>
 
         <main className="portal-main">
-          {activeTab === 0 && <Board latitude={latitude} longitude={longitude} locationLabel={locationLabel} onSelect={setSelectedResult} />}
+          {searchText && !loading && results.length > 0 && (
+            <div className="search-summary" role="status">
+              <span>W pobliżu: <strong>{searchText}</strong> ({results.length})</span>
+              <button className="filter-pill" onClick={() => geocodeAndSearch(searchText)}>Szukaj jako adresu</button>
+              <button className="filter-pill" onClick={() => handleTabClick(activeTab)}>Wyczyść</button>
+            </div>
+          )}
+          {!searchText && activeTab === 0 && <Board latitude={latitude} longitude={longitude} locationLabel={locationLabel} onSelect={setSelectedResult} />}
           {loading ? (
             <div className="loading-state"><div className="spinner" /><p>Pobieranie danych z okolicy…</p></div>
           ) : filteredResults.length === 0 ? (
@@ -545,7 +561,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
               <h3>{sourceDown ? 'Źródło danych nie odpowiada' : 'Brak wyników'}</h3>
               <p>{sourceDown ? 'To chwilowy problem z OpenStreetMap, a nie brak miejsc w okolicy.' : filterOpen ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte. Wyłącz filtr, żeby zobaczyć wszystkie.' : 'Spróbuj zwiększyć promień lub zmień lokalizację.'}</p>
               {sourceDown
-                ? <button className="filter-pill active" onClick={() => handleTabClick(activeTab)}>Spróbuj ponownie</button>
+                ? <button className="filter-pill active" onClick={() => searchText ? handleSearch(searchText) : handleTabClick(activeTab)}>Spróbuj ponownie</button>
                 : filterOpen && <button className="filter-pill active" onClick={() => setFilterOpen(false)}>Pokaż wszystkie</button>}
             </div>
           ) : (
