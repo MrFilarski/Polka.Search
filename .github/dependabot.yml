@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ['/', '/mobile']
+    target-branch: develop
+    schedule: { interval: monthly }
+    groups:
+      drobne: { update-types: [minor, patch] }
+    # Wersje bibliotek Expo muszą pasować do SDK, zmienia się je razem przez npx expo install
+    ignore:
+      - { dependency-name: 'expo*' }
+      - { dependency-name: 'react*' }

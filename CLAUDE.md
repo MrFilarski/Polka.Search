@@ -3,11 +3,12 @@
 # Polka.Search — projekt
 
 ## Stack
-- **Next.js 16.2.9** App Router, TypeScript strict, Tailwind CSS v4
+- **Next.js 16.5.3** App Router, TypeScript strict, Tailwind CSS v4
 - **Port lokalny:** 3000
 - **Deploy:** Vercel (`mrfilarskis-projects/polka-search`)
 - **Live:** https://polka-search.vercel.app
 - **Admin:** https://polka-search.vercel.app/admin (env: `ADMIN_PASSWORD`)
+- **Własny serwer:** `deploy/` (Docker + Caddy), instrukcja w `deploy/README.md`
 - **Branch roboczy:** `develop` → PR → `main`
 
 ## Struktura stylów
@@ -48,9 +49,24 @@
 - Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
 - Z publicznych stron linkuj do nich zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
 
+## Notatki i kalendarz w telefonie (`mobile/`)
+- `mobile/src/lib/vault.ts` zapisuje kopie w tym samym formacie co strona; zgodność pilnuje `mobile/tests/vault.test.mjs`. Zmieniasz jedno, zmień drugie
+- `mobile/src/lib/private.tsx`: klucz w SecureStore, szyfrogramy w AsyncStorage. Gdy są dane, a nie ma klucza, nie twórz nowego po cichu
+- Logika kalendarza jest wspólna: `lib/calendar.ts`, importowana z `mobile/` dzięki `mobile/metro.config.js`
+- Treść powiadomienia widzi system, więc nazwa wydarzenia tylko za zgodą
+
+## Polka.chat (`mobile/`)
+- Treść szyfruje `mobile/src/lib/chat-crypto.ts` (test: `npm test` w `mobile/`), klucze i zaufanie do nich: `chat.tsx`. Do bazy trafiają tylko szyfrogramy
+- Zmiana klucza rozmówcy zawsze wymaga zgody w aplikacji; nie przyjmuj nowego klucza po cichu
+- Wspólne wyjścia (`mobile/src/lib/outings-plan.ts`) to wiadomości czatu z ustaloną treścią. Pochodzą od innych ludzi, więc każde nowe pole sprawdzaj w `parse`
+
 ## Prywatność
 - `/prywatnosc` opisuje, dokąd trafiają dane. Nowe połączenie z zewnętrznym serwisem = zmiana na tej stronie
 - Położenie z GPS zaokrąglaj do 3 miejsc, pogoda dostaje 2
+
+## Dostępność (WCAG 2.1 AA)
+- Karta z `onClick` musi mieć w środku prawdziwy przycisk (`.card-open`), a przycisk z samą ikoną `aria-label`
+- Okna modalne przez `lib/useDialog.ts` (fokus, Escape, powrót)
 
 ## Częste pułapki
 - **`.next` cache** — po zmianie CSS czasem trzeba `rm -rf .next` i restart serwera; stary chunk CSS jest serwowany mimo zmian w pliku

@@ -15,7 +15,7 @@ export default function ThemesScreen() {
   useFocusEffect(load);
 
   if (failed) return <View style={{ padding: 16, gap: 12 }}><T>Nie udało się pobrać punktów.</T><Button title="Spróbuj ponownie" onPress={load} /></View>;
-  if (points === null) return <ActivityIndicator style={{ marginTop: 40 }} color={c.text} />;
+  if (points === null) return <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} color={c.text} />;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <T muted>Masz {points} pkt. Motywy odblokowują się same, punkty zostają.</T>

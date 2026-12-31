@@ -1,13 +1,17 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import CheckIn from '@/components/CheckIn';
 import { Image, Linking, Platform, ScrollView, Share, View } from 'react-native';
 import Dots from '@/components/Dots';
 import { Button, T } from '@/components/ui';
+import { useChat } from '@/lib/chat';
 import { usePlaces } from '@/lib/favorites';
 import { useTheme } from '@/lib/theme';
+import { packParam } from '@/lib/vault';
+import { calendarLink } from '../../../lib/calendar.ts';
 
 export default function PlaceScreen() {
   const c = useTheme();
+  const { me } = useChat();
   const { selected: p, toggle, isFavorite } = usePlaces();
   if (!p) return <Redirect href="/" />;
 
@@ -44,6 +48,8 @@ export default function PlaceScreen() {
       <View style={{ gap: 10 }}>
         <CheckIn place={p} />
         {p.lat !== undefined && p.lon !== undefined && <Button title="Pokaż na mapie i wyznacz trasę" onPress={() => Linking.openURL(map)} />}
+        {me && <Button title="Zaproponuj znajomym" onPress={() => router.push({ pathname: '/outing-new', params: { place: '1' } })} />}
+        {p.eventDate && <Button title="Dodaj do Polka.Calendar" onPress={() => { const link = calendarLink(p); router.push({ pathname: '/event', params: { add: packParam(link.slice(link.indexOf('#'))) } }); }} />}
         {p.eventDate && <Button secondary title="Dodaj do Kalendarza Google" onPress={calendar} />}
         {p.phone && <Button secondary title={`Zadzwoń: ${p.phone}`} onPress={() => Linking.openURL(`tel:${p.phone!.replace(/[^\d+]/g, '')}`)} />}
         {p.website && <Button secondary title={p.type === 'Event' ? 'Szczegóły i bilety' : 'Strona internetowa'} onPress={() => Linking.openURL(p.website!)} />}

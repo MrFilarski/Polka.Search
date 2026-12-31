@@ -32,7 +32,7 @@ export default function TitlesScreen() {
 
   if (!titles) return message
     ? <View style={{ padding: 16, gap: 12 }}><T>{message}</T><Button title="Spróbuj ponownie" onPress={load} /></View>
-    : <ActivityIndicator style={{ marginTop: 40 }} color={c.text} />;
+    : <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} color={c.text} />;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <T muted>Wybierz zdobyty tytuł, a pokaże się na Twoim profilu i w rankingu. Dotknij go ponownie, żeby go zdjąć.</T>

@@ -18,7 +18,7 @@ export default function Points() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
       {!supabase ? <T muted>Punkty pojawią się wkrótce.</T>
-        : !ready ? <ActivityIndicator />
+        : !ready ? <ActivityIndicator accessibilityLabel="Wczytuję" />
         : session ? <Wallet session={session} /> : <SignIn />}
     </ScrollView>
   );

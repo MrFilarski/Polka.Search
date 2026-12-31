@@ -41,6 +41,7 @@ const MESSAGES: Record<string, string> = {
   OWN_NUMBER: 'To Twój własny numer.',
   TOO_MANY_INVITES: 'Masz za dużo zaproszeń bez odpowiedzi. Poczekaj, aż ktoś je przyjmie.',
   NOT_A_CONTACT: 'Tej osoby nie ma już na Twojej liście.',
+  KEY_CHANGED: 'Zmienił się klucz szyfrowania jednej ze stron. Sprawdź komunikat u góry i spróbuj ponownie.',
   TOO_FAST: 'Piszesz bardzo szybko. Odczekaj chwilę.',
   QR_INVALID: 'Kod wygasł albo został już użyty. Poproś klienta o nowy.',
   TOO_SOON: 'Ta osoba dostała już punkty za tę wizytę.',

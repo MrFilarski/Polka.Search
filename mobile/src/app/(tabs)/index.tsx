@@ -76,10 +76,16 @@ export default function Today() {
       </View>
 
       <View style={{ padding: 20, gap: 28 }}>
-        <Button secondary title="Pokaż moją okolicę" onPress={locate} />
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}><Button title="Notatki" onPress={() => router.push('/notes')} /></View>
+            <View style={{ flex: 1 }}><Button title="Kalendarz" onPress={() => router.push('/calendar')} /></View>
+          </View>
+          <Button secondary title="Pokaż moją okolicę" onPress={locate} />
+        </View>
         {notice && <T>{notice}</T>}
         {failed && <View style={{ gap: 12 }}><T>Nie udało się pobrać informacji.</T><Button title="Spróbuj ponownie" onPress={load} /></View>}
-        {!board && !failed && <ActivityIndicator color={c.text} />}
+        {!board && !failed && <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
         {savedAt !== null && <T muted>Brak połączenia. Pokazuję informacje z {new Date(savedAt).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</T>}
         {empty && <T muted>Nie mamy teraz nic nowego z tej okolicy.</T>}
 

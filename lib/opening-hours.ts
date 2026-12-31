@@ -1,6 +1,7 @@
 import OpeningHours from 'opening_hours';
 
 const TZ = 'Europe/Warsaw';
+const PL = { lat: '52.23', lon: '21.01', address: { country_code: 'pl', state: '' } };
 
 // The library works in the server's local time, and Vercel runs in UTC.
 export function warsawNow(now = new Date()): Date {
@@ -16,8 +17,10 @@ export function parseOpeningHours(
   // Sunrise/sunset would come out in server time, so treat them as unknown
   if (!raw || /sunrise|sunset|dawn|dusk/i.test(raw)) return {};
   try {
-    const oh = new OpeningHours(raw, { lat: String(lat), lon: String(lon), address: { country_code: 'pl', state: '' } });
+    const oh = new OpeningHours(raw, { ...PL, lat: String(lat), lon: String(lon) });
     if (oh.getUnknown(now)) return {};
+    // W święto zwykłe godziny są zgadywaniem, chyba że wpis sam mówi o świętach (PH)
+    if (!/\bPH\b|24\/7/.test(raw) && new OpeningHours('PH', PL).getState(now)) return {};
 
     const start = new Date(now); start.setHours(0, 0, 0, 0);
     const end = new Date(start); end.setDate(end.getDate() + 1);

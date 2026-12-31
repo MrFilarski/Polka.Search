@@ -47,7 +47,7 @@ export default function Scan() {
     setCustomer(null); setResult(`Wydaj nagrodę: ${reward.name}`);
   });
 
-  if (!merchants || !permission) return <ActivityIndicator style={{ marginTop: 40 }} />;
+  if (!merchants || !permission) return <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} />;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
       {merchants.length === 0 ? <T>To konto nie jest przypisane do żadnego lokalu.</T>

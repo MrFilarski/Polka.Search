@@ -3,12 +3,16 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, Switch, TextInput, View } from 'react-native';
 import Dots from '@/components/Dots';
+import { showDay } from '@/components/MonthGrid';
 import SignIn from '@/components/SignIn';
 import { Button, Card, Heading, T, useInputStyle } from '@/components/ui';
 import { useChat, type Contact, type Me, type Status } from '@/lib/chat';
 import { useInbox } from '@/lib/inbox';
+import { alertsOn, setAlerts } from '@/lib/chat-alerts';
+import { useOutings } from '@/lib/outings';
 import { errorText, rpc, supabase } from '@/lib/supabase';
 import { useTheme, type Theme } from '@/lib/theme';
+import { localDay } from '../../../../lib/calendar.ts';
 
 const STATUSES: [Status, string][] = [['available', 'Dostępny'], ['away', 'Zaraz wracam'], ['invisible', 'Niewidoczny']];
 const LABEL = { available: 'dostępny', away: 'zaraz wraca', offline: 'niedostępny' };
@@ -23,7 +27,7 @@ export default function ContactsScreen() {
   if (!supabase) return <T muted style={{ padding: 16 }}>Polka.chat pojawi się wkrótce.</T>;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      {!ready ? <ActivityIndicator color={c.text} /> : !signedIn ? <SignIn title="Zaloguj się, żeby rozmawiać" /> : (
+      {!ready ? <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} /> : !signedIn ? <SignIn title="Zaloguj się, żeby rozmawiać" /> : (
         <>
           <Pressable accessibilityRole="button" onPress={() => router.push('/inbox')}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -34,7 +38,7 @@ export default function ContactsScreen() {
           </Pressable>
           {me ? <Contacts me={me} /> : me === null ? <Join /> : failed
             ? <><T>Nie udało się połączyć z Polka.chat.</T><Button title="Spróbuj ponownie" onPress={refresh} /></>
-            : <ActivityIndicator color={c.text} />}
+            : <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
         </>
       )}
     </ScrollView>
@@ -58,7 +62,7 @@ function Join() {
     <Card style={{ gap: 12 }}>
       <Heading>Polka.chat</Heading>
       <T>Dostaniesz własny numer. Podaj go znajomym, a oni dodadzą Cię do listy. Pisać mogą tylko osoby, których zaproszenie przyjmiesz.</T>
-      <T muted size={13}>Wiadomości są prywatne, ale nie są szyfrowane od końca do końca. Nie wysyłaj haseł ani danych karty.</T>
+      <T muted size={13}>Treść rozmów jest szyfrowana end-to-end: czytają ją tylko Wasze telefony. Klucz zostaje na tym telefonie, więc po jego zmianie starych wiadomości nie da się odczytać.</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <T style={{ flex: 1 }}>Mam co najmniej 16 lat</T><Switch value={adult} onValueChange={setAdult} accessibilityLabel="Mam co najmniej 16 lat" />
       </View>
@@ -68,10 +72,33 @@ function Join() {
   );
 }
 
+function Alerts() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => { alertsOn().then(setOn, () => setOn(null)); }, []);
+  if (on === null) return null;
+  const change = async (next: boolean) => {
+    setOn(next);
+    const now = await setAlerts(next).catch(() => !next);
+    setOn(now); setRefused(next && !now);
+  };
+  return (
+    <Card style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <T bold style={{ flex: 1 }}>Powiadomienia</T><Switch value={on} onValueChange={change} accessibilityLabel="Powiadomienia o wiadomościach" />
+      </View>
+      <T muted size={13}>{refused ? 'Telefon nie pozwala Polce na powiadomienia. Włącz je w ustawieniach telefonu.' : 'O wiadomościach i zaproszeniach, bez treści i nazwisk. Telefon sprawdza je sam co kilkanaście minut lub rzadziej, bez pośrednictwa Google.'}</T>
+    </Card>
+  );
+}
+
 function Contacts({ me }: { me: Me }) {
   const c = useTheme();
   const input = useInputStyle();
-  const { contacts, refresh } = useChat();
+  const { contacts, elsewhere, activate, refresh } = useChat();
+  const { outings } = useOutings();
+  const today = localDay(new Date());
+  const current = outings.filter(o => (o.final ? [o.final] : o.options).some(x => x.date >= today));
   const [description, setDescription] = useState(me.description);
   const [number, setNumber] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -106,6 +133,14 @@ function Contacts({ me }: { me: Me }) {
       <TextInput style={input} value={description} onChangeText={setDescription} onEndEditing={() => { if (description !== me.description) setStatus(me.status); }} maxLength={70} returnKeyType="done"
         placeholder="Twój opis, np. na spacerze" placeholderTextColor={c.text2} accessibilityLabel="Opis" />
 
+      {!elsewhere && <Alerts />}
+      {elsewhere && (
+        <Card style={{ gap: 10 }}>
+          <T bold>Rozmowy działają na innym telefonie</T>
+          <T>Możesz przenieść je tutaj. Dotychczasowych wiadomości ten telefon nie odczyta, a znajomi zobaczą, że zmienił się Twój klucz.</T>
+          <Button title="Używaj czatu tutaj" onPress={() => run(activate)} />
+        </Card>
+      )}
       {message && <T>{message}</T>}
       {waiting.length > 0 && <Heading size={18}>Zaproszenia</Heading>}
       {waiting.map(k => (
@@ -119,6 +154,22 @@ function Contacts({ me }: { me: Me }) {
         </Card>
       ))}
 
+      {friends.length > 0 && !elsewhere && (
+        <>
+          <Heading size={18}>Wspólne wyjścia</Heading>
+          {current.map(o => (
+            <Pressable key={o.key} accessibilityRole="button" onPress={() => router.push({ pathname: '/outing', params: { key: o.key } })}>
+              <Card>
+                <T bold>{o.title}</T>
+                <T muted size={13}>{o.final ? `Ustalone: ${o.final.name}, ${showDay(o.final.date, { day: 'numeric', month: 'long' })}${o.final.start ? `, ${o.final.start}` : ''}`
+                  : o.organizer === null ? `Odpowiedzi: ${o.guests.filter(g => g.yes).length} z ${o.guests.length}` : o.myVote ? 'Czeka na wybór terminu' : 'Czeka na Twój głos'}</T>
+              </Card>
+            </Pressable>
+          ))}
+          <Button title="Zaplanuj wyjście" onPress={() => router.push('/outing-new')} />
+        </>
+      )}
+
       <Heading size={18}>Kontakty</Heading>
       {friends.length === 0 && <T muted>Lista jest pusta. Dodaj kogoś po numerze.</T>}
       {friends.map(k => (
@@ -128,7 +179,7 @@ function Contacts({ me }: { me: Me }) {
             <View style={{ flex: 1, gap: 2 }}>
               <T bold>{k.name}{k.title ? <T muted size={13}> · {k.title}</T> : null}</T>
               <T muted size={13} numberOfLines={1}>{k.description || LABEL[k.status]}</T>
-              {k.last_body && <T size={14} bold={k.unread > 0} numberOfLines={1}>{k.last_body}</T>}
+              {k.keyChanged ? <T size={14} bold>Klucz tej osoby się zmienił</T> : k.last && <T size={14} bold={k.unread > 0} numberOfLines={1}>{k.last}</T>}
             </View>
             {k.unread > 0 && <Badge n={k.unread} />}
           </Card>
