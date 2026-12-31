@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import type { SearchResult } from './types';
 import { parseOpeningHours, warsawNow } from './opening-hours';
 import { commonsUrl, fetchWikidataImages } from './wikimedia';
@@ -64,78 +65,115 @@ function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+type Rule = [key: string, values?: string];
+
 // Klucze = pole `filter` zakładek w SearchPage
-const FILTERS: Record<string, string[]> = {
+const FILTERS: Record<string, Rule[]> = {
   '': [
-    '["amenity"~"^(restaurant|cafe|bar|pub|fast_food|cinema|theatre|pharmacy|library|nightclub|dentist|doctors|clinic|bank|post_office|veterinary)$"]',
-    '["shop"~"^(supermarket|convenience|clothes|electronics|books|sports|bakery|florist|hairdresser|beauty|optician|bicycle|confectionery|laundry|dry_cleaning|tailor)$"]',
-    '["tourism"~"^(museum|gallery|attraction|hotel|hostel|viewpoint)$"]',
-    '["leisure"~"^(fitness_centre|sports_centre|park)$"]',
-    '["craft"]',
+    ['amenity', 'restaurant|cafe|bar|pub|fast_food|cinema|theatre|pharmacy|library|nightclub|dentist|doctors|clinic|bank|post_office|veterinary'],
+    ['shop', 'supermarket|convenience|clothes|electronics|books|sports|bakery|florist|hairdresser|beauty|optician|bicycle|confectionery|laundry|dry_cleaning|tailor'],
+    ['tourism', 'museum|gallery|attraction|hotel|hostel|viewpoint'],
+    ['leisure', 'fitness_centre|sports_centre|park'],
+    ['craft'],
   ],
-  jedzenie: ['["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream)$"]', '["shop"~"^(bakery|confectionery)$"]'],
-  bar: ['["amenity"~"^(bar|pub|nightclub)$"]'],
-  fitness: ['["leisure"~"^(fitness_centre|sports_centre|swimming_pool)$"]'],
-  sklep: ['["shop"]'],
-  muzeum: ['["amenity"~"^(cinema|theatre|arts_centre|library)$"]', '["tourism"~"^(museum|gallery|attraction)$"]'],
-  kawiarnia: ['["amenity"="cafe"]'],
-  park: ['["leisure"~"^(park|garden|playground)$"]'],
-  zdrowie: ['["amenity"~"^(pharmacy|hospital|clinic|doctors|dentist)$"]', '["healthcare"]'],
-  transport: ['["highway"="bus_stop"]', '["railway"~"^(station|halt|tram_stop)$"]', '["amenity"="bus_station"]'],
-  hotel: ['["tourism"~"^(hotel|hostel|guest_house|apartment|motel)$"]'],
-  edukacja: ['["amenity"~"^(school|kindergarten|university|college|library|language_school)$"]'],
-  sport: ['["leisure"~"^(sports_centre|stadium|pitch|swimming_pool|fitness_centre)$"]', '["shop"="sports"]'],
-  uslugi: ['["amenity"~"^(bank|post_office|veterinary)$"]', '["shop"~"^(hairdresser|beauty|laundry|dry_cleaning|tailor|optician)$"]', '["craft"]'],
-  rozrywka: ['["amenity"~"^(cinema|theatre|nightclub|casino)$"]', '["leisure"~"^(bowling_alley|escape_game|amusement_arcade|water_park)$"]', '["tourism"~"^(zoo|theme_park)$"]'],
+  teraz: [['amenity', 'restaurant|cafe|fast_food|food_court|ice_cream|pharmacy'], ['shop', 'supermarket|convenience|bakery']],
+  jedzenie: [['amenity', 'restaurant|cafe|fast_food|food_court|ice_cream'], ['shop', 'bakery|confectionery']],
+  bar: [['amenity', 'bar|pub|nightclub']],
+  fitness: [['leisure', 'fitness_centre|sports_centre|swimming_pool']],
+  sklep: [['shop']],
+  muzeum: [['amenity', 'cinema|theatre|arts_centre|library'], ['tourism', 'museum|gallery|attraction']],
+  kawiarnia: [['amenity', 'cafe']],
+  park: [['leisure', 'park|garden|playground']],
+  zdrowie: [['amenity', 'pharmacy|hospital|clinic|doctors|dentist'], ['healthcare']],
+  transport: [['highway', 'bus_stop'], ['railway', 'station|halt|tram_stop'], ['amenity', 'bus_station']],
+  hotel: [['tourism', 'hotel|hostel|guest_house|apartment|motel']],
+  edukacja: [['amenity', 'school|kindergarten|university|college|library|language_school']],
+  sport: [['leisure', 'sports_centre|stadium|pitch|swimming_pool|fitness_centre'], ['shop', 'sports']],
+  uslugi: [['amenity', 'bank|post_office|veterinary'], ['shop', 'hairdresser|beauty|laundry|dry_cleaning|tailor|optician'], ['craft']],
+  rozrywka: [['amenity', 'cinema|theatre|nightclub|casino'], ['leisure', 'bowling_alley|escape_game|amusement_arcade|water_park'], ['tourism', 'zoo|theme_park']],
 };
 
-function buildQuery(lat: number, lon: number, radiusM: number, filter: string): string {
+const EVERYTHING: Rule[] = [
+  ['amenity'], ['shop'], ['tourism'], ['leisure'], ['craft'], ['healthcare'],
+  ['highway', 'bus_stop'], ['railway', 'station|halt|tram_stop'],
+];
+
+const matches = (tags: Record<string, string>, rules: Rule[]) =>
+  rules.some(([key, values]) => tags[key] && (!values || values.split('|').includes(tags[key])));
+
+function buildQuery(lat: number, lon: number, radiusM: number, rules: Rule[]): string {
   const around = `(around:${radiusM},${lat},${lon})`;
-  const parts = (FILTERS[filter] ?? FILTERS['']).map(f => `  nwr["name"]${f}${around};`);
-  return `[out:json][timeout:15];\n(\n${parts.join('\n')}\n);\nout center tags 300;`;
+  const parts = rules.map(([key, values]) =>
+    `  nwr["name"]["${key}"${values ? `~"^(${values})$"` : ''}]${around};`);
+  return `[out:json][timeout:15];\n(\n${parts.join('\n')}\n);\nout center tags 3000;`;
 }
 
-async function queryOverpass(query: string) {
+interface OsmElement {
+  type: string; id: number; lat?: number; lon?: number;
+  center?: { lat: number; lon: number }; tags?: Record<string, string>;
+}
+
+async function queryOverpass(query: string): Promise<OsmElement[]> {
+  const started = Date.now();
   let lastError: unknown;
-  for (const url of OVERPASS_URLS) {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(query),
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'PolkaSearch/1.0 (https://polka-search.vercel.app)',
-        },
-        next: { revalidate: 300 },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!res.ok) throw new Error(`Overpass error: ${res.status}`);
-      return await res.json();
-    } catch (e) { lastError = e; }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const url of OVERPASS_URLS) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          body: 'data=' + encodeURIComponent(query),
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'PolkaSearch/1.0 (https://polka-search.vercel.app)',
+          },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!res.ok) throw new Error(`Overpass error: ${res.status}`);
+        const data = await res.json();
+        // Przeciążony serwer potrafi odpowiedzieć 200 z niepełną listą i opisem błędu w `remark`
+        if (data.remark) throw new Error(`Overpass error: ${data.remark}`);
+        return data.elements ?? [];
+      } catch (e) { lastError = e; }
+    }
+    // Przeciążenie zwykle odrzuca zapytanie od razu i mija po chwili
+    if (Date.now() - started > 8000) break;
+    await new Promise(r => setTimeout(r, 1500));
   }
   throw lastError;
 }
+
+// Po wygaśnięciu Next nadal oddaje ostatnią dobrą odpowiedź i odświeża ją w tle,
+// więc awaria Overpass nie opróżnia już raz pobranej okolicy.
+const cachedOverpass = unstable_cache(queryOverpass, ['overpass'], { revalidate: 6 * 3600 });
+
+// Siatka ok. 200 m: sąsiednie położenia trafiają w ten sam wpis,
+// a serwery OSM nie dostają dokładnej pozycji użytkownika.
+const snap = (deg: number) => Number((Math.round(deg / 0.002) * 0.002).toFixed(3));
+const SNAP_MARGIN_M = 150;
 
 export async function fetchNearbyPlaces(
   lat: number, lon: number, radiusKm: number, textFilter: string
 ): Promise<SearchResult[]> {
   const radiusM = Math.min(radiusKm * 1000, 5000);
-  const query = buildQuery(lat, lon, radiusM, textFilter);
+  const rules = FILTERS[textFilter] ?? FILTERS[''];
+  // Jedno zapytanie obsługuje wszystkie zakładki; większy obszar przekroczyłby limit cache (2 MB)
+  const query = buildQuery(snap(lat), snap(lon), radiusM + SNAP_MARGIN_M,
+    radiusKm <= 1 ? EVERYTHING : rules);
 
-  const data = await queryOverpass(query);
+  const elements = await cachedOverpass(query);
   const now = warsawNow();
   const wikidataIds = new Map<SearchResult, string>();
 
   const seen = new Set<string>();
   const results: SearchResult[] = [];
 
-  for (const el of data.elements ?? []) {
+  for (const el of elements) {
     const tags: Record<string, string> = el.tags ?? {};
     const name: string = tags.name;
-    if (!name) continue;
+    if (!name || !matches(tags, rules)) continue;
 
-    const elLat: number = el.lat ?? el.center?.lat;
-    const elLon: number = el.lon ?? el.center?.lon;
+    const elLat = el.lat ?? el.center?.lat;
+    const elLon = el.lon ?? el.center?.lon;
     if (!elLat || !elLon) continue;
 
     const distance = haversine(lat, lon, elLat, elLon);
@@ -162,6 +200,8 @@ export async function fetchNearbyPlaces(
       openingHours: tags.opening_hours,
       ...parseOpeningHours(tags.opening_hours, elLat, elLon, now),
     };
+    // Przed deduplikacją, żeby zamknięty bliższy sklep sieci nie ukrył otwartego dalszego
+    if (textFilter === 'teraz' && !result.isOpen) continue;
     results.push(result);
     if (!result.image && tags.wikidata) wikidataIds.set(result, tags.wikidata);
   }

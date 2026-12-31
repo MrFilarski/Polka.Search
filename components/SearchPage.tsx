@@ -14,9 +14,11 @@ import {
   IconSearch16,
 } from './Icons';
 import { getPlaceImage } from '@/lib/images';
+import { shareResult } from '@/lib/share';
 import AiSearchBar from './AiSearchBar';
 import AppMenu from './AppMenu';
 import Board from './Board';
+import OpenNow from './OpenNow';
 import NewsTicker from './NewsTicker';
 import DetailModal from './DetailModal';
 import FeedbackModal from './FeedbackModal';
@@ -108,10 +110,7 @@ function HeroCard({ result, onClick, liked, onLike }: { result: SearchResult; on
         </div>
         <div className="card-actions" onClick={e => e.stopPropagation()}>
           <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike} aria-pressed={liked}><IconThumbUp /> {liked ? 'Lubisz' : 'Lubię'}</button>
-          <button className="action-btn" onClick={async () => {
-            if (navigator.share) await navigator.share({ title: result.name, url: window.location.href }).catch(() => {});
-            else await navigator.clipboard.writeText(`${result.name} – ${result.address}`).catch(() => {});
-          }}><IconShare /> Udostępnij</button>
+          <button className="action-btn" onClick={() => shareResult(result)}><IconShare /> Udostępnij</button>
         </div>
       </div>
     </div>
@@ -193,6 +192,9 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [likes, setLikes] = useState<Set<string>>(new Set());
   const [filterOpen, setFilterOpen] = useState(false);
+  const [openNow, setOpenNow] = useState(false);
+  const [sourceDown, setSourceDown] = useState(initialFailed);
+  const searchId = useRef(0);
   const [pageSize, setPageSize] = useState(12);
 
   const visibleCats = ALL_CATEGORIES.filter(c => enabledCats.has(c.label));
@@ -276,17 +278,29 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   }, [latitude, longitude]);
 
 
+  // Położenie nie może trafić do adresu strony, bo zostałoby w udostępnianych linkach i historii
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('latitude') && !params.has('longitude')) return;
+    params.delete('latitude'); params.delete('longitude');
+    window.history.replaceState(null, '', params.size ? `/?${params}` : '/');
+  }, []);
+
   const doSearch = useCallback(async (q: string, lat: string, lon: string, rad: string) => {
-    setLoading(true); setError(null);
+    const id = ++searchId.current;
+    setLoading(true); setError(null); setPageSize(12);
     try {
       const params = new URLSearchParams({ query: q, latitude: lat, longitude: lon, radius: rad });
       const res = await fetch(`/api/search?${params}`);
       if (!res.ok) throw new Error();
-      setResults((await res.json()).results);
-      router.replace(`/?${params}&lang=${locale}`, { scroll: false });
-    } catch { setError('Nie udało się pobrać danych. Spróbuj ponownie.'); }
-    finally { setLoading(false); }
-  }, [locale, router]);
+      const { results: found } = await res.json();
+      if (id === searchId.current) { setResults(found); setSourceDown(false); }
+    } catch {
+      if (id !== searchId.current) return;
+      setResults([]); setSourceDown(true);
+      setError('Nie udało się pobrać danych. Spróbuj ponownie.');
+    } finally { if (id === searchId.current) setLoading(false); }
+  }, []);
 
   const handleTabClick = (idx: number) => {
     setActiveTab(idx);
@@ -529,11 +543,17 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         <AiSearchBar latitude={latitude} longitude={longitude} locationLabel={locationLabel}
           onSearch={geocodeAndSearch} />
 
+        <button className={`open-now-btn${openNow ? ' active' : ''}`} aria-expanded={openNow} onClick={() => setOpenNow(o => !o)}>
+          <span className="open-dot-mini open" /> Otwarte teraz
+          <span className="open-now-hint">jedzenie, zakupy, leki</span>
+        </button>
+        {openNow && <OpenNow latitude={latitude} longitude={longitude} radius={radius} onSelect={setSelectedResult} />}
+
         {/* filter bar */}
         <div className="filter-bar">
           <button className={`filter-pill toggle${filterOpen ? ' active' : ''}`} onClick={() => setFilterOpen(o => !o)}>
             <span className={`open-dot-mini ${filterOpen ? 'open' : ''}`} />
-            Otwarte teraz
+            Tylko otwarte
           </button>
           {filteredResults.length !== results.length && (
             <span className="filter-count">{filteredResults.length} z {results.length}</span>
@@ -547,9 +567,11 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
           ) : filteredResults.length === 0 ? (
             <div className="empty-state">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <h3>Brak wyników</h3>
-              <p>{filterOpen ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte. Wyłącz filtr, żeby zobaczyć wszystkie.' : 'Spróbuj zwiększyć promień lub zmień lokalizację.'}</p>
-              {filterOpen && <button className="filter-pill active" onClick={() => setFilterOpen(false)}>Pokaż wszystkie</button>}
+              <h3>{sourceDown ? 'Źródło danych nie odpowiada' : 'Brak wyników'}</h3>
+              <p>{sourceDown ? 'To chwilowy problem z OpenStreetMap, a nie brak miejsc w okolicy.' : filterOpen ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte. Wyłącz filtr, żeby zobaczyć wszystkie.' : 'Spróbuj zwiększyć promień lub zmień lokalizację.'}</p>
+              {sourceDown
+                ? <button className="filter-pill active" onClick={() => handleTabClick(activeTab)}>Spróbuj ponownie</button>
+                : filterOpen && <button className="filter-pill active" onClick={() => setFilterOpen(false)}>Pokaż wszystkie</button>}
             </div>
           ) : (
             <>

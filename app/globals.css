@@ -1847,3 +1847,23 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ── Otwarte teraz ───────────────────────────────────────── */
+.open-now-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  width: calc(100% - 40px); margin: 12px 20px 0; padding: 16px 20px;
+  border: 1px solid var(--glass-border); border-radius: var(--card-radius);
+  background: var(--glass-bg); color: var(--text);
+  font-family: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+}
+.open-now-btn:hover, .open-now-btn.active { border-color: var(--accent); }
+.open-now-hint { color: var(--text2); font-size: 0.82rem; font-weight: 400; }
+.open-now { margin: 12px 20px 0; }
+.open-now .board-link { cursor: pointer; font-family: inherit; }
+.open-now-status { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; }
+.open-now-empty { margin: 0; color: var(--text2); font-size: 0.85rem; }
+.open-now-note { margin: 0; padding: 0 24px 16px; color: var(--text2); font-size: 0.75rem; }
+@media (max-width: 768px) {
+  .open-now-btn { width: calc(100% - 20px); margin: 10px 10px 0; }
+  .open-now { margin: 10px 10px 0; }
+}
