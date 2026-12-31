@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import AppHeader from '@/components/AppHeader';
-import PolkaDotBackground from '@/components/PolkaDotBackground';
+import PolkaDots from '@/components/PolkaDots';
 
 export const metadata: Metadata = { title: 'Prywatność w Polce', description: 'Jakie dane przetwarza Polka, dokąd trafiają i czego nie zbieramy.' };
 
 export default function Page() {
   return (
     <>
-    <PolkaDotBackground />
+    <PolkaDots />
     <header className="top-nav"><AppHeader href="/" /></header>
     <main className="notes privacy">
       <h1>Prywatność</h1>
