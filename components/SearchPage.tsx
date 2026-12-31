@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import type { SearchResult } from '@/lib/types';
 import type { Locale } from '@/lib/i18n';
 import { getTranslations } from '@/lib/i18n';
-import PolkaDotBackground from './PolkaDotBackground';
+import PolkaDots from './PolkaDots';
 import {
   IconPin, IconShare, IconThumbUp,
   IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
@@ -388,7 +388,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
 
   return (
     <>
-      <PolkaDotBackground />
+      <PolkaDots />
       <div className="portal">
         <nav className="top-nav">
 

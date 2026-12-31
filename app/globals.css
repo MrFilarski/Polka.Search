@@ -93,9 +93,15 @@ a { color: inherit; text-decoration: none; }
   min-height: var(--nav-h);
   padding: 0 max(20px, calc(50vw - 680px));
   gap: 10px;
-  background: var(--brand-dots) var(--brand);
+  background: var(--brand);
   color: #fff;
+  /* Nad paskiem wiadomości i kategoriami, żeby zakrywały je rozwijane menu */
+  position: relative;
+  z-index: 2;
 }
+.dots-page, .dots-brand { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* lvh: chowający się pasek adresu nie zmienia rozmiaru, więc kropki nie skaczą przy przewijaniu */
+.dots-page { position: fixed; height: 100lvh; }
 .nav-row1 .nav-right > .icon-btn, .nav-row1 .app-menu > .icon-btn { color: #fff; }
 .nav-row1 .nav-right > .icon-btn:hover, .nav-row1 .app-menu > .icon-btn:hover { background: rgba(0,0,0,0.25); }
 .nav-row1 :focus-visible { outline-color: #fff; }
@@ -1633,7 +1639,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Tablica „Co się dzieje” ─────────────────────────────── */
 .board { margin-bottom: 24px; border-radius: var(--card-radius); overflow: hidden; border: var(--line) var(--line-style) var(--border); background: var(--glass-bg); }
-.board-head { padding: 24px; background: var(--brand-dots) var(--brand); color: #fff; }
+.board-head { position: relative; isolation: isolate; padding: 24px; background: var(--brand); color: #fff; }
 .board-head h1 { margin: 4px 0; font-size: clamp(2.4rem, 9vw, 5rem); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 .board-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; padding: 24px; }
 .board-col h3 { margin: 0 0 8px; font-size: 1.1rem; }

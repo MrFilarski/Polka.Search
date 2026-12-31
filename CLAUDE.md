@@ -20,7 +20,7 @@
 
 ## Jedna rodzina aplikacji
 - Motywy: `lib/themes.ts`, lista aplikacji: `lib/apps.ts`. Z obu korzysta strona i telefon, więc nowy motyw lub aplikację dodaj tam
-- Każda strona ma `AppHeader` (nazwa `Polka.Xxx`, wybór motywu, menu aplikacji) i `PolkaDotBackground`; w telefonie to samo daje `mobile/src/components/AppMenu.tsx` i `Dots`
+- Każda strona ma `AppHeader` (nazwa `Polka.Xxx`, wybór motywu, menu aplikacji) i `PolkaDots`; w telefonie to samo daje `mobile/src/components/AppMenu.tsx` i `Dots`
 - Kształt przycisków i kart bierz z `--control-radius`, `--card-radius`, `--line`, `--line-style`, `--button-bg`, krój nagłówków z `--font-heading`
 - Ikony: znaki w `lib/app-icons.ts` (menu strony i telefonu), pliki PNG i SVG rysuje z nich `node scripts/icons.ts`. Po zmianie plików podnieś `CACHE` w `public/sw.js`
 - `applyStoredTheme` trafia do `<head>` jako tekst, więc nie może używać importów

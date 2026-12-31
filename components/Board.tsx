@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import PolkaDots from './PolkaDots';
 import type { SearchResult } from '@/lib/types';
 import type { Article } from '@/lib/rss';
 import { calendarLink } from '@/lib/calendar';
@@ -37,6 +38,7 @@ export default function Board({ latitude, longitude, locationLabel, onSelect }: 
   return (
     <section className="board">
       <header className="board-head">
+        <PolkaDots brand />
         <span>{today?.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) ?? '\u00a0'}</span>
         <h1>Co się dzieje</h1>
         <span>{locationLabel}</span>
