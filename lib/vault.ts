@@ -1,4 +1,4 @@
-// Szyfrowanie prywatnych aplikacji Polka. Notatki i wydarzenia szyfruje losowy klucz danych (AES-GCM), a ten klucz
+// Szyfrowanie prywatnych aplikacji Polka. Notatki, wydarzenia i opisy plików szyfruje losowy klucz danych (AES-GCM), a ten klucz
 // jest zapisany dwa razy: zaszyfrowany hasłem i zaszyfrowany kodem odzyskiwania.
 // Dzięki temu zmiana hasła nie wymaga szyfrowania notatek od nowa.
 
@@ -11,12 +11,12 @@ export interface Vault { v: 1; password: KeySlot; recovery: KeySlot }
 const ITERATIONS = { password: 600_000, recovery: 1000 };
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 znaki, bez mylących 0/O i 1/I
 
-const toBase64 = (b: Uint8Array) => {
+export const toBase64 = (b: Uint8Array) => {
   let s = '';
   for (const x of b) s += String.fromCharCode(x);
   return btoa(s);
 };
-const fromBase64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+export const fromBase64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 const text = (s: string) => new TextEncoder().encode(s);
 
@@ -79,8 +79,10 @@ export async function changePassword(vault: Vault, slot: Slot, secret: string, n
   return { ...vault, password: await makeSlot('password', newPassword, await openSlot(vault, slot, secret)) };
 }
 
-const itemContext = (kind: 'notes' | 'events', id: string) => `polka-notes:${kind === 'notes' ? 'note' : 'event'}:${id}`;
-export const sealJson = (key: CryptoKey, kind: 'notes' | 'events', id: string, value: unknown) => seal(key, text(JSON.stringify(value)), itemContext(kind, id));
-export async function openJson<T>(key: CryptoKey, kind: 'notes' | 'events', id: string, sealed: Sealed): Promise<T> {
+export type Kind = 'notes' | 'events' | 'drive';
+const CONTEXTS: Record<Kind, string> = { notes: 'polka-notes:note', events: 'polka-notes:event', drive: 'polka-drive:entry' };
+const itemContext = (kind: Kind, id: string) => `${CONTEXTS[kind]}:${id}`;
+export const sealJson = (key: CryptoKey, kind: Kind, id: string, value: unknown) => seal(key, text(JSON.stringify(value)), itemContext(kind, id));
+export async function openJson<T>(key: CryptoKey, kind: Kind, id: string, sealed: Sealed): Promise<T> {
   return JSON.parse(new TextDecoder().decode(await open(key, sealed, itemContext(kind, id))));
 }

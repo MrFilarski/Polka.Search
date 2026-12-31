@@ -40,5 +40,5 @@ Po chwili strona działa pod adresem `https://DOMAIN`. Po restarcie serwera wsta
 
 ## Co trzeba wiedzieć
 - Bazy tu nie ma. Konta, punkty i czat korzystają z Supabase, którego adres i klucz publiczny wpisujesz w `.env`. Supabase też da się postawić na Linuxie, ale to osobny, większy krok: wymaga mocniejszego serwera, własnej skrzynki do wysyłania kodów logowania i codziennych kopii bazy.
-- Notatki i kalendarz są zapisane w przeglądarce dla konkretnego adresu. Przed zmianą domeny każdy musi zrobić kopię i wczytać ją pod nowym adresem.
+- Notatki, kalendarz i pliki z dysku są zapisane w przeglądarce dla konkretnego adresu. Przed zmianą domeny każdy musi zrobić kopię (dysk ma osobną) i wczytać ją pod nowym adresem.
 - Aplikacja mobilna łączy się domyślnie z polka-search.vercel.app. Nowy adres podaj przy jej budowaniu w `EXPO_PUBLIC_API_URL`.
