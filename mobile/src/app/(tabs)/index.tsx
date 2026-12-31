@@ -1,116 +1,89 @@
-import { Ionicons } from '@expo/vector-icons';
-import * as Location from 'expo-location';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
-import PlaceRow from '@/components/PlaceRow';
-import { Button, Card, T } from '@/components/ui';
-import { CATEGORIES, DEFAULT_COORDS, geocode, getNews, getTemperature, searchPlaces, type Article, type Coords, type Place } from '@/lib/api';
-import { placeId } from '@/lib/favorites';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Button, T } from '@/components/ui';
+import { getBoard, getTemperature, type Article, type Board } from '@/lib/api';
+import { useArea } from '@/lib/area';
+import { usePlaces } from '@/lib/favorites';
 import { useTheme } from '@/lib/theme';
 
-export default function Explore() {
+const WHITE = { color: '#ffffff' };
+
+export default function Today() {
   const c = useTheme();
-  const [coords, setCoords] = useState<Coords>(DEFAULT_COORDS);
-  const [category, setCategory] = useState('');
-  const [address, setAddress] = useState('');
-  const [openOnly, setOpenOnly] = useState(false);
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [news, setNews] = useState<Article[]>([]);
+  const { coords, notice, locate } = useArea();
+  const { select } = usePlaces();
+  const [board, setBoard] = useState<Board | null>(null);
   const [temp, setTemp] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const request = useRef(0);
 
   const load = useCallback(async () => {
-    const id = ++request.current; // szybkie przełączanie zakładek: liczy się tylko ostatnie zapytanie
-    setLoading(true); setFailed(false);
+    const id = ++request.current;
+    setFailed(false); setTemp(null);
+    getTemperature(coords).then(t => { if (id === request.current) setTemp(t); }).catch(() => {});
     try {
-      const found = await searchPlaces(coords, category);
-      if (id === request.current) setPlaces(found);
-    } catch {
-      if (id === request.current) { setPlaces([]); setFailed(true); }
-    } finally {
-      if (id === request.current) setLoading(false);
-    }
-  }, [coords, category]);
-
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    let current = true;
-    setTemp(null);
-    getTemperature(coords).then(t => { if (current) setTemp(t); }).catch(() => {});
-    getNews(coords.label).then(n => { if (current) setNews(n.slice(0, 5)); }).catch(() => {});
-    return () => { current = false; };
+      const b = await getBoard(coords);
+      if (id === request.current) setBoard(b);
+    } catch { if (id === request.current) { setBoard(null); setFailed(true); } }
   }, [coords]);
+  useEffect(() => { setBoard(null); load(); }, [load]);
 
-  const locate = async () => {
-    setNotice(null);
-    try {
-      const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) { setNotice('Brak zgody na lokalizację. Możesz wpisać adres.'); return; }
-      const { coords: g } = await Location.getCurrentPositionAsync({});
-      setCoords({ lat: g.latitude, lon: g.longitude, label: 'Twoja okolica' });
-    } catch { setNotice('Nie udało się ustalić lokalizacji. Wpisz adres.'); }
-  };
-  const findAddress = async () => {
-    if (!address.trim()) return;
-    setNotice(null);
-    try {
-      const hit = await geocode(address.trim());
-      if (hit) { setCoords(hit); setAddress(''); } else setNotice('Nie znaleziono tego adresu.');
-    } catch { setNotice('Nie udało się wyszukać adresu.'); }
-  };
+  const now = new Date();
+  const empty = board && !board.events?.length && !board.culture.length && !board.news.length;
+  const row = { borderTopWidth: 1, borderTopColor: c.border, paddingVertical: 14 } as const;
 
-  const shown = openOnly ? places.filter(p => p.isOpen) : places;
-  const chip = (label: string, active: boolean, onPress: () => void) => (
-    <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress}
-      style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: active ? c.accent : c.border, backgroundColor: active ? c.accent : 'transparent' }}>
-      <T size={14} style={{ color: active ? c.onAccent : c.text }}>{label}</T>
-    </Pressable>
+  const links = (title: string, items: Article[]) => items.length > 0 && (
+    <View>
+      <T bold size={22} style={{ marginBottom: 10 }}>{title}</T>
+      {items.slice(0, 6).map(a => (
+        <Pressable key={a.link} accessibilityRole="link" onPress={() => Linking.openURL(a.link)} style={row}>
+          <T size={16}>{a.title}</T>
+          <T muted size={12} style={{ marginTop: 4 }}>{a.source}</T>
+        </Pressable>
+      ))}
+    </View>
   );
 
   return (
-    <FlatList
-      data={loading ? [] : shown}
-      keyExtractor={placeId}
-      renderItem={({ item }) => <PlaceRow place={item} />}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={c.text} />}
-      ListHeaderComponent={
-        <View style={{ gap: 12, marginBottom: 4 }}>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput value={address} onChangeText={setAddress} onSubmitEditing={findAddress} returnKeyType="search" placeholder="Miasto lub ulica" placeholderTextColor={c.text2} accessibilityLabel="Adres"
-              style={{ flex: 1, minHeight: 48, color: c.text, backgroundColor: c.card, borderColor: c.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14 }} />
-            <Pressable accessibilityRole="button" accessibilityLabel="Użyj GPS" onPress={locate} style={{ width: 48, height: 48, borderRadius: 10, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="locate" size={22} color={c.text} />
-            </Pressable>
+    <ScrollView contentContainerStyle={{ paddingBottom: 32 }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={c.text} />}>
+      <View style={{ backgroundColor: c.brand, padding: 20, gap: 6 }}>
+        <T bold size={16} style={WHITE}>{now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}</T>
+        <T size={56} style={[WHITE, { fontWeight: '900', lineHeight: 56, letterSpacing: -2 }]}>{'Co się\ndzieje'}</T>
+        <T bold size={16} style={WHITE}>{coords.label}{temp !== null ? ` · ${temp}°C` : ''}</T>
+      </View>
+
+      <View style={{ padding: 20, gap: 28 }}>
+        <Button secondary title="Pokaż moją okolicę" onPress={locate} />
+        {notice && <T>{notice}</T>}
+        {failed && <View style={{ gap: 12 }}><T>Nie udało się pobrać informacji.</T><Button title="Spróbuj ponownie" onPress={load} /></View>}
+        {!board && !failed && <ActivityIndicator color={c.text} />}
+        {empty && <T muted>Nie mamy teraz nic nowego z tej okolicy.</T>}
+
+        {!!board?.events?.length && (
+          <View>
+            <T bold size={22} style={{ marginBottom: 10 }}>Najbliższe wydarzenia</T>
+            {board.events.slice(0, 8).map((e, i) => {
+              const d = new Date(e.eventDate!);
+              return (
+                <Pressable key={i} accessibilityRole="button" onPress={() => { select(e); router.push('/place'); }} style={[row, { flexDirection: 'row', gap: 16 }]}>
+                  <View style={{ width: 52 }}>
+                    <T size={30} style={{ fontWeight: '900', lineHeight: 32 }}>{d.getDate()}</T>
+                    <T muted size={13}>{d.toLocaleDateString('pl-PL', { month: 'short' })}</T>
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T bold size={17}>{e.name}</T>
+                    <T muted size={13}>{e.eventDate!.length > 10 ? `${d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })} · ` : ''}{e.address} · {e.distance.toFixed(1)} km</T>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
-          <T muted size={13}>{coords.label}{temp !== null ? ` · ${temp}°C` : ''}</T>
-          {notice && <T size={13} style={{ color: c.closed }}>{notice}</T>}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {CATEGORIES.map(([label, id]) => chip(label, id === category, () => setCategory(id)))}
-          </ScrollView>
-          <View style={{ flexDirection: 'row' }}>{chip('Otwarte teraz', openOnly, () => setOpenOnly(o => !o))}</View>
-        </View>
-      }
-      ListEmptyComponent={
-        loading ? <ActivityIndicator style={{ marginTop: 40 }} color={c.text} />
-          : failed ? <View style={{ gap: 12, marginTop: 24 }}><T>Nie udało się pobrać miejsc.</T><Button title="Spróbuj ponownie" onPress={load} /></View>
-          : <T muted style={{ marginTop: 24 }}>{openOnly ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte.' : 'Brak wyników w tej okolicy.'}</T>
-      }
-      ListFooterComponent={
-        <View style={{ gap: 10, marginTop: 16 }}>
-          {news.length > 0 && <T bold size={17}>Wiadomości z okolicy</T>}
-          {news.map(a => (
-            <Pressable key={a.link} accessibilityRole="link" onPress={() => Linking.openURL(a.link)}>
-              <Card><T muted size={12}>{a.source}</T><T>{a.title}</T></Card>
-            </Pressable>
-          ))}
-          <T muted size={12}>Dane: © autorzy OpenStreetMap, Wikipedia, Open-Meteo</T>
-        </View>
-      }
-    />
+        )}
+        {board && links('Kultura w Warszawie', board.culture)}
+        {board && links('Wiadomości', board.news)}
+        <T muted size={12}>Źródła: Ticketmaster, PIK Warszawa, Google News, Open-Meteo</T>
+      </View>
+    </ScrollView>
   );
 }

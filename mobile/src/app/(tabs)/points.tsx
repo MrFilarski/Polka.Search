@@ -88,7 +88,7 @@ function Wallet({ session }: { session: Session }) {
       <Card>
         <T muted size={13}>Twoje punkty</T>
         <T bold size={40}>{points}</T>
-        <T muted>Wejdź w miejsce na liście Odkryj i dotknij „Jestem tutaj”. Dostaniesz 5 punktów, do 5 miejsc dziennie.</T>
+        <T muted>Wejdź w miejsce na liście Miejsca i dotknij „Jestem tutaj”. Dostaniesz 5 punktów, do 5 miejsc dziennie.</T>
       </Card>
       {message && <T>{message}</T>}
 

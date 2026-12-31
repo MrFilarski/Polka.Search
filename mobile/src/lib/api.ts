@@ -32,8 +32,13 @@ export async function searchPlaces(c: Coords, query: string, radius = 0.8): Prom
   return (await getJson(`${API}/api/search?${q}`)).results;
 }
 
-export async function getNews(label: string): Promise<Article[]> {
-  return (await getJson(`${API}/api/news?location=${encodeURIComponent(label)}`)).articles;
+export interface Board { events: Place[] | null; culture: Article[]; news: Article[] }
+
+export function getBoard(c: Coords): Promise<Board> {
+  // Bez nazwy okolicy pytamy o ogólne wiadomości z Polski
+  const location = c.label === 'Twoja okolica' ? 'Polska' : c.label;
+  const q = new URLSearchParams({ latitude: String(c.lat), longitude: String(c.lon), location });
+  return getJson(`${API}/api/board?${q}`);
 }
 
 export async function getTemperature(c: Coords): Promise<number> {
