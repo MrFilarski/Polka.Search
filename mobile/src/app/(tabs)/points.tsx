@@ -6,7 +6,7 @@ import QRCode from 'react-native-qrcode-svg';
 import SignIn from '@/components/SignIn';
 import { Button, Card, T } from '@/components/ui';
 import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
-import { useTheme } from '@/lib/theme';
+import { levelFor, nextTheme, useTheme } from '@/lib/theme';
 
 interface Balance { merchant_id: string | null; merchant_name: string | null; wallet: 'local' | 'shared'; balance: number }
 interface Badge { code: string; name: string; progress: number; goal: number }
@@ -93,14 +93,25 @@ function Wallet({ session }: { session: Session }) {
     } },
   ]);
 
+  const next = nextTheme(points);
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
       <Card>
         <T muted size={13}>Twoje punkty</T>
         <T bold size={40}>{points}</T>
+        <T bold>{levelFor(points)}</T>
+        {next && (
+          <View style={{ gap: 6, marginVertical: 6 }}>
+            <View accessible accessibilityLabel={`Postęp do motywu ${next.name}: ${points} z ${next.points} punktów`} style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>
+              <View style={{ height: 8, width: `${Math.round((points / next.points) * 100)}%`, backgroundColor: c.accent }} />
+            </View>
+            <T muted size={13}>Jeszcze {next.points - points} pkt do motywu „{next.name}”</T>
+          </View>
+        )}
         <T muted>Wejdź w miejsce na liście Miejsca i dotknij „Jestem tutaj”. Dostaniesz 5 punktów, do 5 miejsc dziennie.</T>
       </Card>
+      <Button secondary title="Motywy aplikacji" onPress={() => router.push('/themes')} />
       {message && <T>{message}</T>}
 
       {/* Kod QR i nagrody pojawią się same, gdy dołączy pierwszy lokal */}

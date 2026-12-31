@@ -3,12 +3,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import type { Place } from '@/lib/api';
 import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
+import { unlockedBetween } from '@/lib/theme';
 import { Button, T } from './ui';
 
 export default function CheckIn({ place }: { place: Place }) {
   const { session, ready } = useSession();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [unlocked, setUnlocked] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   if (!supabase || !ready || !place.osmId || place.lat === undefined || place.lon === undefined) return null;
@@ -28,6 +30,8 @@ export default function CheckIn({ place }: { place: Place }) {
         p_user_lat: pos.coords.latitude, p_user_lon: pos.coords.longitude,
       });
       setDone(true); setMessage(`+${points} punktów za tę wizytę!`);
+      // Punkty są już zapisane, więc błąd tego zapytania niczego nie psuje
+      rpc<number>('my_points').then(total => setUnlocked(unlockedBetween(total - points, total)?.name ?? null)).catch(() => {});
     } catch (e) { setMessage(errorText(e)); }
     finally { setBusy(false); }
   };
@@ -36,6 +40,7 @@ export default function CheckIn({ place }: { place: Place }) {
     <>
       <Button title={done ? 'Wizyta zapisana' : busy ? 'Sprawdzam lokalizację…' : 'Jestem tutaj (+5 pkt)'} disabled={busy || done} onPress={checkIn} />
       {message && <T>{message}</T>}
+      {unlocked && <Button title={`Nowy motyw: ${unlocked}. Zobacz!`} onPress={() => router.push('/themes')} />}
     </>
   );
 }
