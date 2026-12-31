@@ -1,0 +1,121 @@
+import type { Session } from '@supabase/supabase-js';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, Switch, TextInput, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import SignIn from '@/components/SignIn';
+import { Button, Card, T } from '@/components/ui';
+import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
+import { useTheme } from '@/lib/theme';
+
+interface Balance { merchant_id: string | null; merchant_name: string | null; wallet: 'local' | 'shared'; balance: number }
+interface Badge { code: string; name: string; progress: number; goal: number }
+interface Rank { place: number; display_name: string; visits: number; is_me: boolean }
+
+export default function Points() {
+  const { session, ready } = useSession();
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+      {!supabase ? <T muted>Punkty pojawią się wkrótce.</T>
+        : !ready ? <ActivityIndicator />
+        : session ? <Wallet session={session} /> : <SignIn />}
+    </ScrollView>
+  );
+}
+
+function Wallet({ session }: { session: Session }) {
+  const c = useTheme();
+  const uid = session.user.id;
+  const [qr, setQr] = useState<{ token: string; until: number } | null>(null);
+  const [left, setLeft] = useState(0);
+  const [balances, setBalances] = useState<Balance[]>([]);
+  const [badges, setBadges] = useState<Badge[]>([]);
+  const [ranking, setRanking] = useState<Rank[]>([]);
+  const [isStaff, setIsStaff] = useState(false);
+  const [name, setName] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [b, g, r, staff] = await Promise.all([
+        rpc<Balance[]>('my_balances'), rpc<Badge[]>('my_badges'), rpc<Rank[]>('monthly_ranking'),
+        supabase!.from('merchant_staff').select('merchant_id').limit(1),
+      ]);
+      setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
+    } catch (e) { setMessage(errorText(e)); }
+  }, []);
+  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+
+  useEffect(() => {
+    supabase!.from('profiles').select('display_name, show_in_ranking').eq('user_id', uid).maybeSingle()
+      .then(({ data }) => { if (data) { setName(data.display_name); setVisible(data.show_in_ranking); } });
+  }, [uid]);
+
+  useEffect(() => {
+    if (!qr) return;
+    const tick = () => {
+      const s = Math.ceil((qr.until - Date.now()) / 1000);
+      setLeft(Math.max(0, s));
+      if (s <= 0) { setQr(null); refresh(); }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [qr, refresh]);
+
+  const showQr = async () => {
+    setMessage(null);
+    try {
+      const [row] = await rpc<{ token: string }[]>('create_qr_token');
+      // Odliczamy od teraz, bo zegar w telefonie może się różnić od serwera
+      setQr({ token: row.token, until: Date.now() + 115_000 });
+    } catch (e) { setMessage(errorText(e)); }
+  };
+  const saveProfile = async (show: boolean) => {
+    if (name.trim().length < 2) { setMessage('Wpisz nazwę, minimum 2 znaki.'); return; }
+    const { error } = await supabase!.from('profiles').upsert({ user_id: uid, display_name: name.trim(), show_in_ranking: show });
+    setMessage(error ? 'Nie udało się zapisać profilu.' : 'Zapisano.');
+    if (!error) { setVisible(show); refresh(); }
+  };
+
+  const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
+  return (
+    <>
+      <Card style={{ alignItems: 'center', gap: 12 }}>
+        {qr ? (
+          <>
+            <View style={{ backgroundColor: '#ffffff', padding: 16, borderRadius: 12 }}><QRCode value={`polka:${qr.token}`} size={220} /></View>
+            <T muted>Pokaż obsłudze. Kod ważny jeszcze {left} s</T>
+            <Button secondary title="Gotowe" onPress={() => { setQr(null); refresh(); }} />
+          </>
+        ) : <Button title="Pokaż mój kod QR" onPress={showQr} />}
+      </Card>
+      {message && <T>{message}</T>}
+
+      <Card><T muted size={13}>Punkty wspólne</T><T bold size={32}>{shared}</T></Card>
+      {balances.filter(b => b.wallet === 'local').map(b => (
+        <Card key={b.merchant_id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T>{b.merchant_name}</T><T bold>{b.balance} pkt</T></Card>
+      ))}
+
+      <T bold size={17}>Odznaki</T>
+      {badges.map(b => (
+        <Card key={b.code} style={{ opacity: b.progress >= b.goal ? 1 : 0.6 }}><T>{b.progress >= b.goal ? '★ ' : ''}{b.name}</T><T muted size={13}>{b.progress} z {b.goal}</T></Card>
+      ))}
+
+      <T bold size={17}>Ranking miesiąca (wizyty)</T>
+      {ranking.length === 0 && <T muted>Nikt jeszcze nie dołączył.</T>}
+      {ranking.map((r, i) => <T key={i} bold={r.is_me}>{r.place}. {r.display_name} · {r.visits}</T>)}
+      <Card>
+        <TextInput value={name} onChangeText={setName} maxLength={30} placeholder="Twoja nazwa" accessibilityLabel="Twoja nazwa" placeholderTextColor={c.text2} style={{ color: c.text, minHeight: 44 }} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <T style={{ flex: 1 }}>Pokazuj mnie w rankingu</T><Switch value={visible} onValueChange={saveProfile} accessibilityLabel="Pokazuj mnie w rankingu" />
+        </View>
+        <Button secondary title="Zapisz nazwę" onPress={() => saveProfile(visible)} />
+      </Card>
+
+      {isStaff && <Button title="Panel lokalu: skanuj klienta" onPress={() => router.push('/scan')} />}
+      <Button secondary title="Wyloguj" onPress={() => { supabase!.auth.signOut(); }} />
+    </>
+  );
+}

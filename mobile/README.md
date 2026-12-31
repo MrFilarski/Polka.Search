@@ -1,0 +1,27 @@
+# Polka.Search — aplikacja mobilna (Expo)
+
+```bash
+cd mobile
+npm install
+npx expo start        # podgląd
+npm run typecheck
+npm run test:db       # test punktów w lokalnej bazie, bez Supabase
+```
+
+## Punkty (Supabase)
+1. Utwórz projekt w Supabase i uruchom `supabase/migrations/0001_points.sql` w SQL Editor.
+2. Skopiuj `.env.example` do `.env` i wpisz URL oraz klucz publiczny (anon / publishable).
+3. Lokal, nagrody i pracowników dodaje na razie właściciel w tabelach `merchants`, `rewards`, `merchant_staff`.
+
+Nagrody za punkty wspólne (`rewards.merchant_id = null`) wydają tylko lokale z `merchants.accepts_shared = true`.
+Lokal włącza to dobrowolnie i sam pokrywa koszt nagrody.
+
+Zasady: kod QR klienta jest jednorazowy i ważny 2 minuty. Punkty dopisuje tylko konto pracownika lokalu,
+nie częściej niż co `cooldown_minutes`. Saldo to suma wpisów w `points_ledger`.
+
+## APK na Androida
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile preview
+```
+Zmienne `EXPO_PUBLIC_*` trzeba dodać także w ustawieniach projektu na expo.dev.
