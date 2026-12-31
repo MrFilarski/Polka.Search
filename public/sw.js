@@ -1,5 +1,5 @@
-const CACHE = 'polka-v3';
-const PRECACHE = ['/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
+const CACHE = 'polka-v4';
+const PRECACHE = ['/manifest.json', '/icons/search-192.png', '/icons/search.svg', '/icons/notes.svg', '/icons/calendar.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));

@@ -138,11 +138,9 @@ lib/
   images.ts                # Unsplash placeholdery wg kategorii
   types.ts                 # TypeScript interfaces
 public/
-  favicon.svg              # logo P·S z czerwoną kropką
+  icons/                   # ikony aplikacji, rysuje je scripts/icons.ts z lib/app-icons.ts
   manifest.json            # PWA manifest
   sw.js                    # service worker
-  icon-192.png
-  icon-512.png
 ```
 
 ---

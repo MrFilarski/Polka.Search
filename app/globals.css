@@ -1774,10 +1774,14 @@ a { color: inherit; text-decoration: none; }
   width: 250px; padding: 8px;
   background: var(--bg); border: var(--line) var(--line-style) var(--glass-border); border-radius: var(--card-radius);
 }
-.app-menu-item { display: block; padding: 10px 12px; border-radius: 8px; color: var(--text); }
+.app-menu-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; color: var(--text); }
 .app-menu-item:hover, .app-menu-item[aria-current] { background: var(--glass-bg); }
 .app-menu-item strong { display: block; font-size: 0.95rem; }
 .app-menu-item strong span, .app-menu-item small { color: var(--text2); }
+.app-menu-text { min-width: 0; }
+.app-icon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: min(var(--control-radius), 50%); background: var(--brand) var(--brand-dots) 0 0 / 55% auto; }
+.app-icon-shape { fill: #fff; }
+.app-icon-dots { fill: var(--brand); }
 .app-menu-foot { display: block; margin-top: 6px; padding: 12px 12px 6px; border-top: 1px solid var(--border); color: var(--text2); font-size: 0.83rem; }
 
 /* ── Dodawanie do kalendarza, mapa na żądanie ────────────── */
