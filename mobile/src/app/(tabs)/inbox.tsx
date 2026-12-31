@@ -23,7 +23,7 @@ export default function InboxScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel={`${m.read_at ? '' : 'Nieprzeczytana. '}${m.sender}: ${m.subject}`}
           onPress={() => { if (!m.read_at) markRead(m.id); router.push({ pathname: '/message', params: { id: String(m.id) } }); }}>
           <Card style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, marginTop: 5, backgroundColor: m.read_at ? 'transparent' : c.brand }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, marginTop: 5, backgroundColor: m.read_at ? 'transparent' : c.dots[0] }} />
             <View style={{ flex: 1, gap: 3 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <T muted size={13}>{m.sender}</T>

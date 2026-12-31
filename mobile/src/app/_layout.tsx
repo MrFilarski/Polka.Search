@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AreaProvider } from '@/lib/area';
+import { Backdrop } from '@/components/ui';
 import { PlacesProvider } from '@/lib/favorites';
 import { InboxProvider } from '@/lib/inbox';
 import { ThemeProvider, useTheme } from '@/lib/theme';
@@ -14,7 +15,7 @@ function Screens() {
   return (
     <AreaProvider><PlacesProvider><InboxProvider>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text, contentStyle: { backgroundColor: c.bg }, headerBackTitle: 'Wróć' }}>
+      <Stack screenLayout={({ children }) => <Backdrop>{children}</Backdrop>} screenOptions={{ headerStyle: { backgroundColor: c.brand }, headerTintColor: '#ffffff', headerTitleStyle: { fontFamily: c.font }, contentStyle: { backgroundColor: c.bg }, headerBackTitle: 'Wróć' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="place" options={{ title: 'Szczegóły' }} />
         <Stack.Screen name="map" options={{ title: 'Mapa' }} />

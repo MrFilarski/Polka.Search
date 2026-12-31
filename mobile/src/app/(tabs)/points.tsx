@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, ScrollView, Switch, TextInput, View } from 'r
 import QRCode from 'react-native-qrcode-svg';
 import SignIn from '@/components/SignIn';
 import Dots from '@/components/Dots';
-import { Button, Card, T } from '@/components/ui';
+import { Button, Card, DotProgress, Heading, T } from '@/components/ui';
 import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
 import { levelFor, nextTheme, useTheme } from '@/lib/theme';
 
@@ -98,18 +98,16 @@ function Wallet({ session }: { session: Session }) {
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
-      <View style={{ padding: 18, borderRadius: 12, overflow: 'hidden', backgroundColor: c.brand }}>
+      <View style={{ padding: 18, borderRadius: c.radius, overflow: 'hidden', backgroundColor: c.brand }}>
         <Dots />
         <T bold size={14} style={{ color: '#ffffff' }}>Twoje punkty</T>
-        <T bold size={52} style={{ color: '#ffffff' }}>{points}</T>
+        <T bold size={52} style={{ color: '#ffffff', fontFamily: c.font }}>{points}</T>
         <T bold size={17} style={{ color: '#ffffff' }}>{levelFor(points)}</T>
       </View>
       <Card>
         {next && (
           <View style={{ gap: 6, marginVertical: 6 }}>
-            <View accessible accessibilityLabel={`Postęp do motywu ${next.name}: ${points} z ${next.points} punktów`} style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>
-              <View style={{ height: 8, width: `${Math.round((points / next.points) * 100)}%`, backgroundColor: c.accent }} />
-            </View>
+            <DotProgress value={points / next.points} label={`Postęp do motywu ${next.name}: ${points} z ${next.points} punktów`} />
             <T muted size={13}>Jeszcze {next.points - points} pkt do motywu „{next.name}”</T>
           </View>
         )}
@@ -135,7 +133,7 @@ function Wallet({ session }: { session: Session }) {
       ))}
       </>}
 
-      {visits.length > 0 && <T bold size={17}>Ostatnie wizyty</T>}
+      {visits.length > 0 && <Heading size={18}>Ostatnie wizyty</Heading>}
       {visits.map(v => (
         <View key={v.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
           <T style={{ flex: 1 }}>{v.place_name}</T>
@@ -143,18 +141,18 @@ function Wallet({ session }: { session: Session }) {
         </View>
       ))}
 
-      <T bold size={17}>Odznaki</T>
+      <Heading size={18}>Odznaki</Heading>
       {badges.map(b => (
         <Card key={b.code} style={{ opacity: b.progress >= b.goal ? 1 : 0.6 }}><T>{b.progress >= b.goal ? '★ ' : ''}{b.name}</T><T muted size={13}>{b.progress} z {b.goal}</T></Card>
       ))}
 
-      <T bold size={17}>Ranking miesiąca (wizyty)</T>
+      <Heading size={18}>Ranking miesiąca (wizyty)</Heading>
       {ranking.length === 0 && <T muted>Nikt jeszcze nie dołączył.</T>}
       {ranking.map((r, i) => <T key={i} bold={r.is_me}>{r.place}. {r.display_name} · {r.visits}</T>)}
       <Card>
         <TextInput value={name} onChangeText={setName} maxLength={30} placeholder="Twoja nazwa" accessibilityLabel="Twoja nazwa" placeholderTextColor={c.text2} style={{ color: c.text, minHeight: 44 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T style={{ flex: 1 }}>Pokazuj mnie w rankingu</T><Switch value={visible} onValueChange={saveProfile} accessibilityLabel="Pokazuj mnie w rankingu" />
+          <T style={{ flex: 1 }}>Pokazuj mnie w rankingu</T><Switch trackColor={{ false: c.border, true: c.brand }} thumbColor="#ffffff" value={visible} onValueChange={saveProfile} accessibilityLabel="Pokazuj mnie w rankingu" />
         </View>
         <Button secondary title="Zapisz nazwę" onPress={() => saveProfile(visible)} />
       </Card>

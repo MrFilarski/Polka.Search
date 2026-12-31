@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import PlaceRow from '@/components/PlaceRow';
-import { Button, T } from '@/components/ui';
+import { Button, T, useInputStyle } from '@/components/ui';
 import { CATEGORIES, searchPlaces, type Place } from '@/lib/api';
 import { RADII, useArea } from '@/lib/area';
 import { placeId, usePlaces } from '@/lib/favorites';
@@ -11,6 +11,7 @@ import { useTheme } from '@/lib/theme';
 
 export default function Explore() {
   const c = useTheme();
+  const input = useInputStyle();
   const { coords, radius, category, notice, setCategory, setRadius, locate, findAddress } = useArea();
   const { setOnMap } = usePlaces();
   const [address, setAddress] = useState('');
@@ -41,7 +42,7 @@ export default function Explore() {
   const shown = places.filter(p => (!openOnly || p.isOpen) && (!phrase || p.name.toLowerCase().includes(phrase)));
   const chip = (label: string, active: boolean, onPress: () => void) => (
     <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress}
-      style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: active ? c.accent : c.border, backgroundColor: active ? c.accent : 'transparent' }}>
+      style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: c.control, borderWidth: Math.max(1, c.line), borderStyle: active ? 'solid' : c.lineStyle, borderColor: active ? c.accent : c.border, backgroundColor: active ? c.accent : c.card }}>
       <T size={14} style={{ color: active ? c.onAccent : c.text }}>{label}</T>
     </Pressable>
   );
@@ -58,9 +59,9 @@ export default function Explore() {
         <View style={{ gap: 12, marginBottom: 4 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <TextInput value={address} onChangeText={setAddress} onSubmitEditing={submit} returnKeyType="search" placeholder="Miasto lub ulica" placeholderTextColor={c.text2} accessibilityLabel="Adres"
-              style={{ flex: 1, minHeight: 48, color: c.text, backgroundColor: c.card, borderColor: c.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14 }} />
-            <Pressable accessibilityRole="button" accessibilityLabel="Użyj GPS" onPress={locate} style={{ width: 48, height: 48, borderRadius: 10, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="locate" size={22} color={c.text} />
+              style={[input, { flex: 1 }]} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Użyj GPS" onPress={locate} style={{ width: 48, height: 48, borderRadius: c.control, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="locate" size={22} color="#ffffff" />
             </Pressable>
           </View>
           <T muted size={13}>{CATEGORIES.find(([, id]) => id === category)?.[0]} · {coords.label}</T>
@@ -73,7 +74,7 @@ export default function Explore() {
             {RADII.map(r => chip(`${String(r).replace('.', ',')} km`, r === radius, () => setRadius(r)))}
           </ScrollView>
           <TextInput value={name} onChangeText={setName} placeholder="Szukaj po nazwie" placeholderTextColor={c.text2} accessibilityLabel="Szukaj po nazwie"
-            style={{ minHeight: 44, color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14 }} />
+            style={input} />
           {!loading && shown.length > 0 && <Button secondary title={`Pokaż na mapie (${shown.length})`} onPress={() => { setOnMap(shown); router.push('/map'); }} />}
         </View>
       }

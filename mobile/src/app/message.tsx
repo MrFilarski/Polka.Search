@@ -1,7 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView } from 'react-native';
-import { Button, T } from '@/components/ui';
+import { Button, Heading, T } from '@/components/ui';
 import { useInbox } from '@/lib/inbox';
 
 export default function MessageScreen() {
@@ -17,7 +17,7 @@ export default function MessageScreen() {
   ]);
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <T bold size={24}>{m.subject}</T>
+      <Heading size={24}>{m.subject}</Heading>
       <T muted size={13}>{m.sender} · {new Date(m.created_at).toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' })}</T>
       <T size={16} selectable style={{ lineHeight: 24 }}>{m.body}</T>
       {error && <T>Nie udało się usunąć wiadomości.</T>}

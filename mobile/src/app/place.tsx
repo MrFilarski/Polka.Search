@@ -31,10 +31,10 @@ export default function PlaceScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-      {p.image && <Image source={{ uri: p.image }} style={{ width: '100%', height: 200, borderRadius: 12, backgroundColor: c.border }} />}
-      <View style={{ gap: 4, padding: 18, borderRadius: 12, overflow: 'hidden', backgroundColor: c.brand }}>
+      {p.image && <Image source={{ uri: p.image }} style={{ width: '100%', height: 200, borderRadius: c.radius, backgroundColor: c.border }} />}
+      <View style={{ gap: 4, padding: 18, borderRadius: c.radius, overflow: 'hidden', backgroundColor: c.brand }}>
         <Dots />
-        <T bold size={24} style={{ color: '#ffffff' }}>{p.name}</T>
+        <T bold size={24} style={{ color: '#ffffff', fontFamily: c.font }}>{p.name}</T>
         <T bold style={{ color: '#ffffff' }}>{p.category}</T>
       </View>
       {p.isOpen !== undefined && <T bold style={{ color: p.isOpen ? c.open : c.closed }}>{p.isOpen ? 'Otwarte' : 'Zamknięte'}</T>}

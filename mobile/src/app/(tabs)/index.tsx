@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import PlaceRow from '@/components/PlaceRow';
 import Dots from '@/components/Dots';
-import { Button, T } from '@/components/ui';
+import { Button, Heading, T } from '@/components/ui';
 import { getBoard, getTemperature, searchPlaces, type Article, type Board, type Coords, type Place } from '@/lib/api';
 import { useArea } from '@/lib/area';
 import { placeId, usePlaces } from '@/lib/favorites';
@@ -52,11 +52,11 @@ export default function Today() {
 
   const now = new Date();
   const empty = board && !board.events?.length && !board.culture.length && !board.news.length;
-  const row = { borderTopWidth: 1, borderTopColor: c.border, paddingVertical: 14 } as const;
+  const row = { backgroundColor: c.card, borderColor: c.border, borderWidth: c.line, borderStyle: c.lineStyle, borderRadius: c.radius, padding: 14, marginBottom: 8 } as const;
 
   const links = (title: string, items: Article[]) => items.length > 0 && (
     <View>
-      <T bold size={22} style={{ marginBottom: 10 }}>{title}</T>
+      <Heading>{title}</Heading>
       {items.slice(0, 6).map(a => (
         <Pressable key={a.link} accessibilityRole="link" onPress={() => Linking.openURL(a.link)} style={row}>
           <T size={16}>{a.title}</T>
@@ -71,7 +71,7 @@ export default function Today() {
       <View style={{ backgroundColor: c.brand, padding: 20, gap: 6, overflow: 'hidden' }}>
         <Dots />
         <T bold size={16} style={WHITE}>{now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}</T>
-        <T size={56} style={[WHITE, { fontWeight: '900', lineHeight: 56, letterSpacing: -2 }]}>{'Co się\ndzieje'}</T>
+        <T size={56} style={[WHITE, { fontWeight: '900', lineHeight: 58, letterSpacing: c.font ? 0 : -2, fontFamily: c.font, textTransform: c.upper ? 'uppercase' : 'none' }]}>{'Co się\ndzieje'}</T>
         <T bold size={16} style={WHITE}>{coords.label}{temp !== null ? ` · ${temp}°C` : ''}</T>
       </View>
 
@@ -85,13 +85,13 @@ export default function Today() {
 
         {!!board?.events?.length && (
           <View>
-            <T bold size={22} style={{ marginBottom: 10 }}>Najbliższe wydarzenia</T>
+            <Heading>Najbliższe wydarzenia</Heading>
             {board.events.slice(0, 8).map((e, i) => {
               const d = new Date(e.eventDate!);
               return (
                 <Pressable key={i} accessibilityRole="button" onPress={() => { select(e); router.push('/place'); }} style={[row, { flexDirection: 'row', gap: 16 }]}>
                   <View style={{ width: 52 }}>
-                    <T size={30} style={{ fontWeight: '900', lineHeight: 32 }}>{d.getDate()}</T>
+                    <T size={30} style={{ fontWeight: '900', lineHeight: 34, fontFamily: c.font, color: c.dots[i % c.dots.length] }}>{d.getDate()}</T>
                     <T muted size={13}>{d.toLocaleDateString('pl-PL', { month: 'short' })}</T>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
@@ -106,13 +106,13 @@ export default function Today() {
         {board && links('Kultura w Warszawie', board.culture)}
         {open.length > 0 && (
           <View style={{ gap: 10 }}>
-            <T bold size={22}>Otwarte teraz obok</T>
+            <Heading>Otwarte teraz obok</Heading>
             {open.map(p => <PlaceRow key={placeId(p)} place={p} />)}
           </View>
         )}
         {board && links('Wiadomości', board.news)}
         <View style={{ gap: 10 }}>
-          <T bold size={22}>Szukasz czegoś?</T>
+          <Heading>Szukasz czegoś?</Heading>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {QUICK.map(([label, id]) => <Button key={id} secondary title={label} onPress={() => { setCategory(id); router.navigate('/explore'); }} />)}
           </View>

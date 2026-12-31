@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { Button, Card, T } from '@/components/ui';
+import { Button, Card, Heading, T } from '@/components/ui';
 import { errorText, rpc, supabase } from '@/lib/supabase';
 
 interface Reward { id: string; name: string; cost: number; wallet: 'local' | 'shared' }
@@ -52,10 +52,10 @@ export default function Scan() {
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
       {merchants.length === 0 ? <T>To konto nie jest przypisane do żadnego lokalu.</T>
         : !merchant ? <><T bold>Wybierz lokal</T>{merchants.map(m => <Button key={m.id} secondary title={m.name} onPress={() => setMerchant(m)} />)}</>
-        : result ? <><T bold size={20}>{result}</T><Button title="Skanuj następny kod" onPress={() => setResult(null)} /></>
+        : result ? <><Heading>{result}</Heading><Button title="Skanuj następny kod" onPress={() => setResult(null)} /></>
         : customer ? (
           <>
-            <Card><T bold size={20}>{customer.data.name}</T><T muted>{customer.data.local} pkt w lokalu · {customer.data.shared} wspólnych</T></Card>
+            <Card><Heading>{customer.data.name}</Heading><T muted>{customer.data.local} pkt w lokalu · {customer.data.shared} wspólnych</T></Card>
             <Button title="Dodaj punkty za wizytę" disabled={busy} onPress={award} />
             {customer.data.rewards.length > 0 && <T bold>Wymień na nagrodę</T>}
             {customer.data.rewards.map(r => (
@@ -67,7 +67,7 @@ export default function Scan() {
         : (
           <>
             <T bold>{merchant.name}</T>
-            <View style={{ height: 380, borderRadius: 12, overflow: 'hidden' }}>
+            <View style={{ height: 380, borderRadius: 16, overflow: 'hidden' }}>
               <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={busy ? undefined : ({ data }) => onScan(data)} />
             </View>
             <T muted>Skieruj aparat na kod w telefonie klienta.</T>
