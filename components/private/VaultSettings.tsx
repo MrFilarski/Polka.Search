@@ -46,8 +46,8 @@ export default function VaultSettings({ onBack, children }: { onBack: () => void
       {children}
 
       <section className="notes-section">
-        <h2 className="auth-title">Kopia zapasowa</h2>
-        <p className="auth-hint">Notatki i kalendarz są tylko na tym urządzeniu. Wyczyszczenie danych przeglądarki albo zgubiony telefon je kasuje. Plik kopii jest zaszyfrowany i otwiera go Twoje obecne hasło lub kod odzyskiwania.</p>
+        <h2 className="auth-title">Kopia notatek i kalendarza</h2>
+        <p className="auth-hint">Notatki i kalendarz są tylko na tym urządzeniu. Pliki z dysku mają osobną kopię, w ustawieniach Polka.Drive. Wyczyszczenie danych przeglądarki albo zgubiony telefon je kasuje. Plik kopii jest zaszyfrowany i otwiera go Twoje obecne hasło lub kod odzyskiwania.</p>
         <button className="feedback-submit" onClick={backup}>Pobierz kopię</button>
       </section>
 
@@ -64,18 +64,18 @@ export default function VaultSettings({ onBack, children }: { onBack: () => void
 
       <section className="notes-section">
         <h2 className="auth-title">Co jest chronione</h2>
-        <p className="auth-hint">Cała treść notatek i wydarzeń jest zaszyfrowana. Ktoś z dostępem do urządzenia widzi tylko, ile ich jest i jak są długie. Szyfrowanie nie pomoże, gdy telefon jest zainfekowany albo ktoś podmieni kod tej strony. Nikt niezależny jeszcze tego nie sprawdził.</p>
+        <p className="auth-hint">Notatki, wydarzenia oraz pliki razem z ich nazwami i folderami są zaszyfrowane. Ktoś z dostępem do urządzenia widzi tylko, ile ich jest i jak są duże. Plik pobrany z dysku jest już zwykłym, niezaszyfrowanym plikiem. Szyfrowanie nie pomoże, gdy telefon jest zainfekowany albo ktoś podmieni kod tej strony. Nikt niezależny jeszcze tego nie sprawdził.</p>
       </section>
 
       <section className="notes-section">
         <h2 className="auth-title">Usuń wszystko</h2>
         {confirming ? (
           <>
-            <p className="auth-hint">Wszystkie notatki i wydarzenia znikną z tego urządzenia na stałe. Zostaną tylko w pobranych kopiach.</p>
+            <p className="auth-hint">Wszystkie notatki, wydarzenia i pliki z dysku znikną z tego urządzenia na stałe. Zostaną tylko w pobranych kopiach.</p>
             <button className="notes-btn" onClick={() => erase()}>Usuń na stałe</button>{' '}
             <button className="notes-btn" onClick={() => setConfirming(false)}>Anuluj</button>
           </>
-        ) : <button className="notes-btn" onClick={() => setConfirming(true)}>Usuń notatki i kalendarz</button>}
+        ) : <button className="notes-btn" onClick={() => setConfirming(true)}>Usuń notatki, kalendarz i dysk</button>}
       </section>
     </main>
   );

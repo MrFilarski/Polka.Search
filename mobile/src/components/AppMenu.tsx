@@ -11,6 +11,8 @@ const OPEN: Record<AppId, () => void> = {
   search: () => router.navigate('/'),
   notes: () => router.navigate('/notes'),
   calendar: () => router.navigate('/calendar'),
+  // Pliki są na razie tylko w przeglądarce, z własnym hasłem
+  drive: () => Linking.openURL('https://polka-search.vercel.app/drive'),
   chat: () => router.navigate('/contacts'),
 };
 const current = (path: string): AppId => path === '/notes' ? 'notes' : path === '/calendar' ? 'calendar' : path === '/contacts' ? 'chat' : 'search';
@@ -46,7 +48,7 @@ export default function AppMenu() {
                 <AppIcon id={a.id} />
                 <View style={{ flex: 1 }}>
                   <T bold size={16}>Polka<T bold muted size={16}>.{a.name}</T></T>
-                  <T muted size={13}>{a.text}</T>
+                  <T muted size={13}>{a.text}{a.id === 'drive' && ', w przeglądarce'}</T>
                 </View>
               </Pressable>
             );

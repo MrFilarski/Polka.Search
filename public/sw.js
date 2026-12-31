@@ -1,5 +1,5 @@
 const CACHE = 'polka-v4';
-const PRECACHE = ['/manifest.json', '/icons/search-192.png', '/icons/search.svg', '/icons/notes.svg', '/icons/calendar.svg'];
+const PRECACHE = ['/manifest.json', '/icons/search-192.png', '/icons/search.svg', '/icons/notes.svg', '/icons/calendar.svg', '/icons/drive.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Notatki i kalendarz działają bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
+// Notatki, kalendarz i dysk działają bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
 self.addEventListener('message', e => {
   if (e.data?.type !== 'cache-page') return;
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(e.data.urls)));
