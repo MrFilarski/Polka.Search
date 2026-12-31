@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Polka.Search",
+    "slug": "polka-search",
+    "scheme": "polkasearch",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "pl.polkasearch.app",
+      "adaptiveIcon": { "backgroundColor": "#0f0f0f", "foregroundImage": "./assets/icon.png" }
+    },
+    "ios": { "bundleIdentifier": "pl.polkasearch.app" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-background-task",
+      ["expo-local-authentication", { "faceIDPermission": "Twarz otwiera zaszyfrowane notatki i kalendarz." }],
+      ["expo-location", { "locationWhenInUsePermission": "Pokażemy miejsca w Twojej okolicy." }],
+      ["expo-camera", { "cameraPermission": "Aparat służy do skanowania kodów klientów.", "recordAudioAndroid": false }]
+    ]
+  }
+}

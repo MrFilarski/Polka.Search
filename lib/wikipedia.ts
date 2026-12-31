@@ -1,6 +1,6 @@
 import type { SearchResult } from './types';
 
-const HEADERS = { 'User-Agent': 'PolkaSearch/1.0 (konradfilarski@gmail.com)' };
+const HEADERS = { 'User-Agent': 'PolkaSearch/1.0 (https://polka-search.vercel.app)' };
 
 function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371;

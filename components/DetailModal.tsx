@@ -1,7 +1,10 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { getPlaceImage } from '@/lib/images';
+import { calendarLink } from '@/lib/calendar';
+import { useDialog } from '@/lib/useDialog';
+import { shareResult } from '@/lib/share';
 import { IconPin, IconShare, IconThumbUp, IconCalendar, IconClose } from './Icons';
 
 interface Props {
@@ -13,25 +16,13 @@ interface Props {
 
 export default function DetailModal({ result, onClose, onLike, liked }: Props) {
   const phone = result.phone;
+  const dialog = useDialog<HTMLDivElement>(onClose);
+  const [mapOpen, setMapOpen] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  const handleShare = async () => {
-    const text = `${result.name} – ${result.address}`;
-    if (navigator.share) {
-      await navigator.share({ title: result.name, text, url: window.location.href }).catch(() => {});
-    } else {
-      await navigator.clipboard.writeText(text).catch(() => {});
-    }
-  };
+    return () => { document.body.style.overflow = ''; };
+  }, []);
 
   const mapSrc = result.lat && result.lon
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${result.lon - 0.008},${result.lat - 0.005},${result.lon + 0.008},${result.lat + 0.005}&layer=mapnik&marker=${result.lat},${result.lon}`
@@ -47,13 +38,13 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}><IconClose /></button>
+      <div {...dialog} aria-label={result.name} className="modal-panel" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" aria-label="Zamknij" onClick={onClose}><IconClose /></button>
 
         {/* hero image */}
         <div className="modal-hero">
           <img src={result.image ?? getPlaceImage(result.name, result.category, result.tags, 800, 400)}
-            alt={result.name} className="modal-hero-img" />
+            alt="" className="modal-hero-img" />
           <div className="modal-hero-gradient" />
           {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
           <div className="modal-hero-text">
@@ -118,9 +109,10 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
             <button className={`modal-action-btn${liked ? ' liked' : ''}`} onClick={() => onLike(result.name)}>
               <IconThumbUp /> {liked ? 'Lubisz to' : 'Lubię to'}
             </button>
-            <button className="modal-action-btn" onClick={handleShare}>
+            <button className="modal-action-btn" onClick={() => shareResult(result)}>
               <IconShare /> Udostępnij
             </button>
+            {result.eventDate && <a className="modal-action-btn" href={calendarLink(result)}><IconCalendar /> Do kalendarza</a>}
             {result.type === 'Business' && (
               <a className="modal-action-btn" href={reviewsUrl} target="_blank" rel="noopener noreferrer">Opinie w Google</a>
             )}
@@ -139,7 +131,9 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
           {/* map */}
           {mapSrc && (
             <div className="modal-map">
-              <iframe src={mapSrc} width="100%" height="220" style={{ border: 0, borderRadius: 10 }} loading="lazy" title="Mapa" />
+              {mapOpen
+                ? <iframe src={mapSrc} width="100%" height="220" style={{ border: 0, borderRadius: 10 }} title="Mapa" />
+                : <button className="modal-map-open" onClick={() => setMapOpen(true)}>Pokaż mapę<span>Wczyta się z OpenStreetMap</span></button>}
             </div>
           )}
         </div>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { SearchResult } from '@/lib/types';
 import type { Article } from '@/lib/rss';
+import { calendarLink } from '@/lib/calendar';
 
 interface BoardData { events: SearchResult[] | null; culture: Article[]; news: Article[] }
 
@@ -46,10 +47,13 @@ export default function Board({ latitude, longitude, locationLabel, onSelect }: 
             <div className="board-col">
               <h3>Najbliższe wydarzenia</h3>
               {data.events.slice(0, 6).map((e, i) => (
-                <button key={i} className="board-event" onClick={() => onSelect(e)}>
-                  <time>{new Date(e.eventDate!).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}</time>
-                  <span><strong>{e.name}</strong>{e.address} · {e.distance.toFixed(1)} km</span>
-                </button>
+                <div key={i} className="board-event-row">
+                  <button className="board-event" onClick={() => onSelect(e)}>
+                    <time>{new Date(e.eventDate!).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}</time>
+                    <span><strong>{e.name}</strong>{e.address} · {e.distance.toFixed(1)} km</span>
+                  </button>
+                  <a className="board-add" href={calendarLink(e)} aria-label={`Dodaj do kalendarza: ${e.name}`} title="Dodaj do kalendarza">+</a>
+                </div>
               ))}
             </div>
           )}

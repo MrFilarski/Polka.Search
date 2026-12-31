@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import type { UserProfile } from './AuthModal';
+import { deleteAccount, exportData, type UserProfile } from '@/lib/account';
 import { DOT_COLORS } from './AuthModal';
 
 interface Props {
@@ -24,7 +24,16 @@ export { Avatar };
 
 export default function UserMenu({ profile, onLogout, onUpdateColor }: Props) {
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true); setError('');
+    try { await action(); } catch { setError('Nie udało się. Sprawdź internet i spróbuj ponownie.'); }
+    finally { setBusy(false); }
+  };
 
   useEffect(() => {
     const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
@@ -69,6 +78,18 @@ export default function UserMenu({ profile, onLogout, onUpdateColor }: Props) {
             ))}
           </div>
 
+          <div className="user-menu-divider" />
+          <button className="user-menu-item" disabled={busy} onClick={() => run(exportData)}>Pobierz moje dane</button>
+          {confirming ? (
+            <div className="user-menu-confirm">
+              <p>Konto, punkty, ulubione i rozmowy znikną na stałe, także w aplikacji na telefonie.</p>
+              <button className="user-menu-item danger" disabled={busy} onClick={() => run(async () => { await deleteAccount(); onLogout(); })}>Usuń na stałe</button>
+              <button className="user-menu-item" onClick={() => setConfirming(false)}>Anuluj</button>
+            </div>
+          ) : (
+            <button className="user-menu-item" onClick={() => setConfirming(true)}>Usuń konto</button>
+          )}
+          {error && <p className="auth-error" style={{ margin: '4px 14px 8px' }}>{error}</p>}
           <div className="user-menu-divider" />
           <button className="user-menu-logout" onClick={() => { setOpen(false); onLogout(); }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
