@@ -1,6 +1,6 @@
 import {PGlite} from '@electric-sql/pglite'; import fs from 'fs'; import assert from 'assert';
 const db=new PGlite(); 
-await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
+await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key, email text, created_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
 grant usage on schema auth,public to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;
 alter default privileges in schema public grant all on tables to anon,authenticated; alter default privileges in schema public grant execute on functions to anon,authenticated;`);
@@ -75,9 +75,22 @@ await bad('permission denied',()=>as(C,"update messages set body='x'"));
 await bad('permission denied',()=>as(C,`insert into messages(user_id,subject,body) values('${S}','a','b')`));
 await bad('permission denied',()=>as(C,"select send_to_all('a','b')"));
 await as(C,'delete from messages'); assert.equal((await db.query('select * from messages')).rows.length,4);
+// Konto Polka
+await as(X,`insert into account_settings(user_id,likes) values('${X}','{Kawiarnia}') on conflict (user_id) do update set likes=excluded.likes`);
+await bad('row-level security',()=>as(C,`insert into account_settings(user_id) values('${S}')`));
+await bad('violates check',()=>as(X,"update account_settings set dot_color='red;x'"));
+assert.equal((await as(C,'select * from account_settings')).length,0); await as(C,"update account_settings set likes='{}'");
+const ex=(await as(X,'select export_my_data() r'))[0].r;
+assert.equal(ex.profil.display_name,'Ola'); assert.deepEqual(ex.ustawienia.likes,['Kawiarnia']); assert.equal(ex.odwiedziny.length,5); assert.equal(ex.czat_wiadomosci.length,20);
+assert(!JSON.stringify(ex).includes(C)); // cudze identyfikatory nie wyciekają
+assert.equal((await as(S,'select export_my_data() r'))[0].r.czat_wiadomosci.length,0); await bad('NOT_SIGNED_IN',()=>as('','select export_my_data()'));
+// Każda tabela z danymi użytkownika musi być w eksporcie; qr_tokens żyją 2 minuty
+const src=(await db.query("select prosrc from pg_proc where proname='export_my_data'")).rows[0].prosrc;
+for (const {t} of (await db.query("select distinct conrelid::regclass::text t from pg_constraint where contype='f' and confrelid='auth.users'::regclass")).rows)
+  if (t!=='qr_tokens') assert(src.includes('public.'+t+' '),'brak w eksporcie: '+t);
 await bad('NOT_SIGNED_IN',()=>as('','select delete_my_account()'));
 await as(X,'select delete_my_account()');
-assert.equal((await db.query('select * from checkins where user_id=$1',[X])).rows.length,0);
+assert.equal((await db.query('select * from checkins where user_id=$1',[X])).rows.length,0); assert.equal((await db.query('select * from account_settings')).rows.length,0);
 assert.equal((await db.query('select * from auth.users')).rows.length,2);
 await as(S,'select delete_my_account()'); // pracownik: punkty klientów zostają
 assert((await db.query('select * from points_ledger where user_id=$1',[C])).rows.length>0);

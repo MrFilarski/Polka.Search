@@ -19,7 +19,8 @@ import Board from './Board';
 import NewsTicker from './NewsTicker';
 import DetailModal from './DetailModal';
 import FeedbackModal from './FeedbackModal';
-import AuthModal, { type UserProfile } from './AuthModal';
+import AuthModal from './AuthModal';
+import { loadAccount, onAccountChange, saveSettings, signOut, takeLegacyLikes, type UserProfile } from '@/lib/account';
 import UserMenu from './UserMenu';
 
 interface Props {
@@ -212,28 +213,26 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     if (th === 'light') setDark(false);
     const cats = localStorage.getItem('enabledCats');
     if (cats) try { setEnabledCats(new Set(JSON.parse(cats))); } catch { /* ignore */ }
-    const savedLikes = localStorage.getItem('likes');
-    if (savedLikes) try { setLikes(new Set(JSON.parse(savedLikes))); } catch { /* ignore */ }
-
-    // restore logged-in user
-    const email = localStorage.getItem('ps_current_user');
-    if (email) {
-      try {
-        const users = JSON.parse(localStorage.getItem('ps_users') ?? '{}');
-        if (users[email]) {
-          const { pwHash: _, ...profile } = users[email];
-          setCurrentUser(profile);
-          if (profile.enabledCats) setEnabledCats(new Set(profile.enabledCats));
-          if (profile.likes) setLikes(new Set(profile.likes));
-        }
-      } catch { /* ignore */ }
-    }
+    setLikes(new Set(takeLegacyLikes()));
 
     // clock — set immediately so footer renders on client only
     setNow(new Date());
     const tick = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(tick);
   }, []);
+
+  const refreshAccount = useCallback(async () => {
+    const profile = await loadAccount();
+    if (!profile) return;
+    setCurrentUser(profile);
+    setLikes(new Set(profile.likes));
+    if (profile.enabledCats) setEnabledCats(new Set(profile.enabledCats));
+  }, []);
+
+  useEffect(() => onAccountChange(signedIn => {
+    if (signedIn) refreshAccount().catch(() => setError('Nie udało się wczytać konta. Odśwież stronę.'));
+    else setCurrentUser(null);
+  }), [refreshAccount]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('light-theme', !dark);
@@ -339,13 +338,11 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
 
   const toggleCat = (label: string, alwaysOn?: boolean) => {
     if (alwaysOn) return;
-    setEnabledCats(prev => {
-      const next = new Set(prev);
-      next.has(label) ? next.delete(label) : next.add(label);
-      localStorage.setItem('enabledCats', JSON.stringify([...next]));
-      syncUserField('enabledCats', [...next]);
-      return next;
-    });
+    const next = new Set(enabledCats);
+    next.has(label) ? next.delete(label) : next.add(label);
+    setEnabledCats(next);
+    localStorage.setItem('enabledCats', JSON.stringify([...next]));
+    if (currentUser) saveSettings({ enabled_cats: [...next] }).catch(showSaveError);
   };
 
   const switchLang = (lang: string) => {
@@ -354,41 +351,27 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     router.push(`/?${params}`);
   };
 
+  const showSaveError = () => setError('Nie udało się zapisać na koncie. Sprawdź internet.');
+
   const handleLike = (name: string) => {
-    setLikes(prev => {
-      const next = new Set(prev);
-      next.has(name) ? next.delete(name) : next.add(name);
-      localStorage.setItem('likes', JSON.stringify([...next]));
-      syncUserField('likes', [...next]);
-      return next;
-    });
+    const next = new Set(likes);
+    next.has(name) ? next.delete(name) : next.add(name);
+    setLikes(next);
+    localStorage.setItem('likes', JSON.stringify([...next]));
+    if (currentUser) saveSettings({ likes: [...next] }).catch(showSaveError);
   };
 
-  const syncUserField = (field: string, value: unknown) => {
-    const email = localStorage.getItem('ps_current_user');
-    if (!email) return;
-    try {
-      const users = JSON.parse(localStorage.getItem('ps_users') ?? '{}');
-      if (users[email]) { users[email][field] = value; localStorage.setItem('ps_users', JSON.stringify(users)); }
-    } catch { /* ignore */ }
-  };
-
-  const handleLogin = (profile: UserProfile) => {
-    setCurrentUser(profile);
-    if (profile.enabledCats) setEnabledCats(new Set(profile.enabledCats));
-    if (profile.likes) setLikes(new Set(profile.likes));
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('ps_current_user');
-    setCurrentUser(null);
+  const handleLogout = async () => {
+    await signOut();
+    // Ulubione są na koncie, więc nie zostają na wspólnym komputerze
+    localStorage.removeItem('likes');
+    setLikes(new Set());
   };
 
   const handleUpdateColor = (color: string) => {
     if (!currentUser) return;
-    const updated = { ...currentUser, dotColor: color };
-    setCurrentUser(updated);
-    syncUserField('dotColor', color);
+    setCurrentUser({ ...currentUser, dotColor: color });
+    saveSettings({ dot_color: color }).catch(showSaveError);
   };
 
   const filteredResults = filterOpen ? results.filter(r => r.isOpen) : results;
@@ -626,7 +609,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         </footer>
       </div>
       {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
-      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onLogin={handleLogin} />}
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onProfileSaved={refreshAccount} />}
     </>
   );
 }

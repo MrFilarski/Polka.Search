@@ -7,31 +7,42 @@ import { Button, Heading, T, useInputStyle } from './ui';
 export default function SignIn({ title = 'Zaloguj się, żeby zbierać punkty' }: { title?: string }) {
   const c = useTheme();
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const submit = async (register: boolean) => {
+  const submit = async () => {
     if (!supabase) return;
     setBusy(true); setMessage(null);
-    const cred = { email: email.trim(), password };
+    const address = email.trim();
     try {
-      const { data, error } = register ? await supabase.auth.signUp(cred) : await supabase.auth.signInWithPassword(cred);
-      if (error) setMessage(register ? 'Nie udało się założyć konta. Sprawdź e-mail i hasło.' : 'Nieprawidłowy e-mail lub hasło albo konto niepotwierdzone.');
-      else if (!data.session) setMessage('Wysłaliśmy link potwierdzający. Kliknij go, a potem się zaloguj.');
+      const { error } = sent
+        ? await supabase.auth.verifyOtp({ email: address, token: code.trim(), type: 'email' })
+        : await supabase.auth.signInWithOtp({ email: address });
+      if (error) setMessage(sent ? 'Kod jest nieprawidłowy albo wygasł.' : 'Nie udało się wysłać kodu. Sprawdź adres i spróbuj ponownie za minutę.');
+      else if (!sent) { setCode(''); setSent(true); }
     } catch { setMessage('Brak połączenia. Spróbuj ponownie.'); }
     finally { setBusy(false); }
   };
   const input = useInputStyle();
-  const invalid = busy || !email.includes('@') || password.length < 8;
   return (
     <View style={{ gap: 12 }}>
       <Heading>{title}</Heading>
-      <TextInput style={input} value={email} onChangeText={setEmail} placeholder="E-mail" accessibilityLabel="E-mail" placeholderTextColor={c.text2} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <TextInput style={input} value={password} onChangeText={setPassword} placeholder="Hasło (min. 8 znaków)" accessibilityLabel="Hasło" placeholderTextColor={c.text2} secureTextEntry autoComplete="password" />
+      {sent ? (
+        <>
+          <T muted>Kod wysłaliśmy na {email.trim()}.</T>
+          <TextInput style={input} value={code} onChangeText={setCode} placeholder="Kod z e-maila" accessibilityLabel="Kod z e-maila" placeholderTextColor={c.text2} keyboardType="number-pad" autoComplete="one-time-code" />
+        </>
+      ) : (
+        <>
+          <T muted>Jedno konto Polka w aplikacji i na stronie. Bez hasła: wyślemy Ci kod.</T>
+          <TextInput style={input} value={email} onChangeText={setEmail} placeholder="E-mail" accessibilityLabel="E-mail" placeholderTextColor={c.text2} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+        </>
+      )}
       {message && <T>{message}</T>}
-      <Button title="Zaloguj się" disabled={invalid} onPress={() => submit(false)} />
-      <Button secondary title="Załóż konto" disabled={invalid} onPress={() => submit(true)} />
+      <Button title={sent ? 'Zaloguj się' : 'Wyślij kod'} disabled={busy || (sent ? !/^\d{6,10}$/.test(code.trim()) : !email.includes('@'))} onPress={submit} />
+      {sent && <Button secondary title="Zmień adres lub wyślij nowy kod" disabled={busy} onPress={() => { setSent(false); setMessage(null); }} />}
     </View>
   );
 }

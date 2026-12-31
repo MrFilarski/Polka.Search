@@ -159,7 +159,7 @@ function Wallet({ session }: { session: Session }) {
       </Card>
 
       {isStaff && <Button title="Panel lokalu: skanuj klienta" onPress={() => router.push('/scan')} />}
-      <Button secondary title="Wyloguj" onPress={() => { supabase!.auth.signOut(); }} />
+      <Button secondary title="Wyloguj" onPress={() => { supabase!.auth.signOut({ scope: 'local' }); }} />
       <Button secondary title="Usuń konto" onPress={deleteAccount} />
     </>
   );
