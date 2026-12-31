@@ -8,7 +8,7 @@ interface Article {
   pubDate: string;
 }
 
-export default function NewsTicker({ locationLabel }: { locationLabel: string }) {
+export default function NewsTicker({ locationLabel, onLoad }: { locationLabel: string; onLoad?: (articles: Article[]) => void }) {
   const [items, setItems] = useState<Article[]>([]);
   const wrapRef  = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -23,9 +23,9 @@ export default function NewsTicker({ locationLabel }: { locationLabel: string })
   useEffect(() => {
     fetch(`/api/news?location=${encodeURIComponent(locationLabel)}`)
       .then(r => r.json())
-      .then(d => setItems(d.articles ?? []))
+      .then(d => { setItems(d.articles ?? []); onLoad?.(d.articles ?? []); })
       .catch(() => {});
-  }, [locationLabel]);
+  }, [locationLabel, onLoad]);
 
   // apply offset to the track, accounting for animation progress
   const applyOffset = (offset: number) => {

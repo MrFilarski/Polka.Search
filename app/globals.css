@@ -1718,3 +1718,10 @@ a { color: inherit; text-decoration: none; }
   height: 1px;
   background: var(--glass-border);
 }
+
+.stock-photo-label {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2;
+  padding: 2px 7px; border-radius: 6px;
+  background: var(--bg); color: var(--text2);
+  font-size: 0.65rem; opacity: 0.85; pointer-events: none;
+}
