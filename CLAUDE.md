@@ -41,10 +41,16 @@
 - `lib/account.ts` (cały dostęp do konta), `AuthModal.tsx` (logowanie), `UserMenu.tsx` (avatar, pobranie danych, usunięcie konta)
 - Schemat bazy: `mobile/supabase/migrations/`. Nowa tabela z danymi użytkownika musi trafić do `export_my_data`
 
-## Polka.Notes (`/notes`)
-- Szyfrowanie: `lib/vault.ts` (test: `npm test`), zapis szyfrogramów w IndexedDB: `lib/notes-store.ts`, ekrany: `components/notes/`
+## Prywatne aplikacje: Polka.Notes (`/notes`) i Polka.Calendar (`/calendar`)
+- Szyfrowanie: `lib/vault.ts` (test: `npm test`), zapis szyfrogramów w IndexedDB: `lib/private-store.ts`, ekrany: `components/private/`
+- `VaultProvider.tsx` trzyma klucz w pamięci i blokuje po 5 minutach; dane czytaj i zapisuj przez `useItems('notes' | 'events')`
+- Daty kalendarza to lokalne napisy `RRRR-MM-DD` i `GG:MM` (`lib/calendar.ts`), nie `Date`
 - Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
-- Linkuj do `/notes` zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
+- Z publicznych stron linkuj do nich zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
+
+## Prywatność
+- `/prywatnosc` opisuje, dokąd trafiają dane. Nowe połączenie z zewnętrznym serwisem = zmiana na tej stronie
+- Położenie z GPS zaokrąglaj do 3 miejsc, pogoda dostaje 2
 
 ## Częste pułapki
 - **`.next` cache** — po zmianie CSS czasem trzeba `rm -rf .next` i restart serwera; stary chunk CSS jest serwowany mimo zmian w pliku

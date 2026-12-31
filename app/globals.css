@@ -1783,3 +1783,57 @@ a { color: inherit; text-decoration: none; }
 .notes-body { flex: 1; min-height: 50dvh; font-size: 1rem; line-height: 1.6; resize: none; }
 .notes-section { padding: 16px 0; border-top: 1px solid var(--border); }
 .notes-section .auth-hint { margin-bottom: 14px; }
+
+/* ── Polka.Calendar ──────────────────────────────────────── */
+.calendar-month { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.calendar-month::first-letter, .calendar-selected::first-letter { text-transform: uppercase; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-weekday { text-align: center; color: var(--text2); font-size: 0.72rem; }
+.calendar-day {
+  min-height: 48px;
+  padding: 8px 0 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  border: 1px solid transparent; border-radius: 10px;
+  background: none; color: var(--text);
+  font-family: var(--font-mono); font-size: 0.9rem;
+}
+.calendar-day.outside { color: var(--text2); opacity: 0.55; }
+.calendar-day.today { border-color: var(--accent); }
+.calendar-day[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); opacity: 1; }
+.calendar-dots { display: flex; gap: 3px; height: 5px; }
+.calendar-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.calendar-selected { margin: 12px 0 0; }
+.calendar-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.calendar-pair > div { min-width: 0; }
+.calendar-form .feedback-input { min-width: 0; color-scheme: dark; font-family: inherit; }
+.light-theme .calendar-form .feedback-input { color-scheme: light; }
+.calendar-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--card-radius); }
+
+/* ── Menu aplikacji ──────────────────────────────────────── */
+.app-menu { position: relative; }
+.app-menu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 350;
+  width: 250px; padding: 8px;
+  background: var(--bg); border: 1px solid var(--glass-border); border-radius: var(--card-radius);
+}
+.app-menu-item { display: block; padding: 10px 12px; border-radius: 8px; color: var(--text); }
+.app-menu-item:hover, .app-menu-item[aria-current] { background: var(--glass-bg); }
+.app-menu-item strong { display: block; font-size: 0.95rem; }
+.app-menu-item strong span, .app-menu-item small { color: var(--text2); }
+.app-menu-foot { display: block; margin-top: 6px; padding: 12px 12px 6px; border-top: 1px solid var(--border); color: var(--text2); font-size: 0.83rem; }
+
+/* ── Dodawanie do kalendarza, mapa na żądanie ────────────── */
+.board-event-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
+.board-event-row .board-event { flex: 1; min-width: 0; border-top: 0; }
+.board-add { flex: 0 0 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); border-radius: 8px; background: var(--glass-bg); font-size: 1.2rem; }
+.modal-map-open { width: 100%; padding: 22px; border: 0; background: var(--glass-bg); color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.modal-map-open span { display: block; margin-top: 4px; color: var(--text2); font-size: 0.78rem; font-weight: 400; }
+
+/* ── Prywatność ──────────────────────────────────────────── */
+.privacy { line-height: 1.6; }
+.privacy p, .privacy ul { margin: 0; }
+.privacy ul { padding-left: 20px; list-style: disc; }
+.privacy li { margin-bottom: 8px; }
+.privacy h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.privacy section { display: flex; flex-direction: column; gap: 10px; }
+.privacy-back { display: inline-flex; align-items: center; }

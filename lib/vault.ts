@@ -1,4 +1,4 @@
-// Szyfrowanie Polka.Notes. Notatki szyfruje losowy klucz danych (AES-GCM), a ten klucz
+// Szyfrowanie prywatnych aplikacji Polka. Notatki i wydarzenia szyfruje losowy klucz danych (AES-GCM), a ten klucz
 // jest zapisany dwa razy: zaszyfrowany hasłem i zaszyfrowany kodem odzyskiwania.
 // Dzięki temu zmiana hasła nie wymaga szyfrowania notatek od nowa.
 
@@ -77,7 +77,8 @@ export async function changePassword(vault: Vault, slot: Slot, secret: string, n
   return { ...vault, password: await makeSlot('password', newPassword, await openSlot(vault, slot, secret)) };
 }
 
-export const sealJson = (key: CryptoKey, id: string, value: unknown) => seal(key, text(JSON.stringify(value)), `polka-notes:note:${id}`);
-export async function openJson<T>(key: CryptoKey, id: string, sealed: Sealed): Promise<T> {
-  return JSON.parse(new TextDecoder().decode(await open(key, sealed, `polka-notes:note:${id}`)));
+const itemContext = (kind: 'notes' | 'events', id: string) => `polka-notes:${kind === 'notes' ? 'note' : 'event'}:${id}`;
+export const sealJson = (key: CryptoKey, kind: 'notes' | 'events', id: string, value: unknown) => seal(key, text(JSON.stringify(value)), itemContext(kind, id));
+export async function openJson<T>(key: CryptoKey, kind: 'notes' | 'events', id: string, sealed: Sealed): Promise<T> {
+  return JSON.parse(new TextDecoder().decode(await open(key, sealed, itemContext(kind, id))));
 }

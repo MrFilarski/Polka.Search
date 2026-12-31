@@ -8,6 +8,8 @@ export const supabase = typeof window !== 'undefined' && url && key
   ? createClient(url, key, { auth: { detectSessionInUrl: false } })
   : null;
 
+export const accountsEnabled = !!(url && key);
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -103,6 +105,11 @@ export async function exportData() {
   link.download = 'polka-moje-dane.json';
   link.click();
   URL.revokeObjectURL(link.href);
+}
+
+export async function sendFeedback(category: string, message: string) {
+  const { error } = await supabase!.rpc('send_feedback', { p_category: category, p_message: message });
+  if (error) throw error;
 }
 
 export async function deleteAccount() {

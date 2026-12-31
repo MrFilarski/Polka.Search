@@ -1,13 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { download, parseBackup, putVault, restore } from '@/lib/notes-store';
+import { download, parseBackup, putVault, restore } from '@/lib/private-store';
 import { changePassword, createVault, unlock, type Vault } from '@/lib/vault';
 
 export const MIN_PASSWORD = 10;
 
-interface Props { vault: Vault | null; onOpen: (vault: Vault, key: CryptoKey) => Promise<void> }
+interface Props { app: string; vault: Vault | null; onOpen: (vault: Vault, key: CryptoKey) => Promise<void> }
 
-export default function NotesGate({ vault, onOpen }: Props) {
+export default function VaultGate({ app, vault, onOpen }: Props) {
   const [recovering, setRecovering] = useState(false);
   const [restored, setRestored] = useState<Vault | null>(null);
   const [created, setCreated] = useState<{ vault: Vault; code: string; key: CryptoKey } | null>(null);
@@ -45,29 +45,29 @@ export default function NotesGate({ vault, onOpen }: Props) {
       const backup = parseBackup(await file.text());
       await restore(backup);
       setRestored(backup.vault); setPassword(''); setRepeat(''); setError('');
-    } catch { setError('To nie jest kopia z Polka.Notes albo plik jest uszkodzony.'); }
+    } catch { setError('To nie jest kopia z Polki albo plik jest uszkodzony.'); }
   };
 
   if (created) return (
-    <main className="notes notes-gate" lang="pl">
+    <main className="notes notes-gate">
       <h1 className="auth-title">Zapisz kod odzyskiwania</h1>
-      <p className="auth-hint">To jedyny sposób na odzyskanie notatek, gdy zapomnisz hasła. Nikt inny go nie ma i nie pokażemy go drugi raz.</p>
+      <p className="auth-hint">To jedyny sposób na odzyskanie notatek i kalendarza, gdy zapomnisz hasła. Nikt inny go nie ma i nie pokażemy go drugi raz.</p>
       <output className="notes-code">{created.code}</output>
-      <button className="notes-btn" onClick={() => download('polka-notes-kod-odzyskiwania.txt', `Kod odzyskiwania Polka.Notes\n\n${created.code}\n\nTrzymaj go w bezpiecznym miejscu, osobno od kopii notatek.\n`, 'text/plain')}>Pobierz jako plik</button>
+      <button className="notes-btn" onClick={() => download('polka-kod-odzyskiwania.txt', `Kod odzyskiwania Polka (notatki i kalendarz)\n\n${created.code}\n\nTrzymaj go w bezpiecznym miejscu, osobno od kopii zapasowej.\n`, 'text/plain')}>Pobierz jako plik</button>
       <label className="notes-check"><input type="checkbox" checked={savedCode} onChange={e => setSavedCode(e.target.checked)} /> Mam zapisany kod</label>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button className="feedback-submit" disabled={!savedCode || busy} onClick={() => attempt(async () => { await putVault(created.vault); await onOpen(created.vault, created.key); }, 'Nie udało się zapisać. Sprawdź, czy na urządzeniu jest wolne miejsce.')}>Przejdź do notatek</button>
+      <button className="feedback-submit" disabled={!savedCode || busy} onClick={() => attempt(async () => { await putVault(created.vault); await onOpen(created.vault, created.key); }, 'Nie udało się zapisać. Sprawdź, czy na urządzeniu jest wolne miejsce.')}>Gotowe</button>
     </main>
   );
 
   return (
-    <main className="notes notes-gate" lang="pl">
-      <h1 className="notes-logo">Polka<span>.Notes</span></h1>
+    <main className="notes notes-gate">
+      <h1 className="notes-logo">Polka<span>.{app}</span></h1>
       <p className="auth-hint">
         {restored ? 'Kopia wczytana. Podaj hasło, które obowiązywało, gdy ją robiono.'
           : recovering ? 'Podaj kod odzyskiwania i ustaw nowe hasło.'
-          : existing ? 'Notatki są zaszyfrowane. Podaj hasło, żeby je otworzyć.'
-          : 'Notatki szyfrują się na tym urządzeniu i nigdzie nie są wysyłane. Ustaw hasło, które je otwiera.'}
+          : existing ? 'Podaj hasło do danych. Jest wspólne dla notatek i kalendarza.'
+          : 'Notatki i kalendarz szyfrują się na tym urządzeniu i nigdzie nie są wysyłane. Ustaw jedno hasło, które je otwiera.'}
       </p>
       <form onSubmit={submit}>
         {recovering && (
@@ -89,7 +89,7 @@ export default function NotesGate({ vault, onOpen }: Props) {
       </form>
       {existing
         ? <button className="auth-link" onClick={() => { setRecovering(!recovering); setPassword(''); setRepeat(''); setError(''); }}>{recovering ? 'Pamiętam hasło' : 'Nie pamiętam hasła'}</button>
-        : <label className="auth-link">Mam kopię z Polka.Notes<input type="file" hidden accept=".json,application/json" onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} /></label>}
+        : <label className="auth-link">Mam kopię zapasową<input type="file" hidden accept=".json,application/json" onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} /></label>}
       <a className="auth-link" href="/">Wróć do Polka.Search</a>
     </main>
   );
