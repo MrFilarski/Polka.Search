@@ -4,21 +4,26 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import Dots from '@/components/Dots';
 import { Button, T } from '@/components/ui';
-import { rpc } from '@/lib/supabase';
+import { rpc, supabase } from '@/lib/supabase';
 import { THEMES, useThemeChoice } from '@/lib/theme';
 
 export default function ThemesScreen() {
   const { theme: c, id, choose } = useThemeChoice();
   const [points, setPoints] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
-  const load = useCallback(() => { setFailed(false); rpc<number>('my_points').then(setPoints).catch(() => setFailed(true)); }, []);
+  const load = useCallback(() => {
+    // Bez kont nie ma jak zbierać punktów, więc wszystkie motywy są otwarte, tak jak na stronie
+    if (!supabase) return setPoints(Infinity);
+    setFailed(false);
+    supabase.auth.getSession().then(({ data }) => data.session ? rpc<number>('my_points') : 0).then(setPoints).catch(() => setFailed(true));
+  }, []);
   useFocusEffect(load);
 
   if (failed) return <View style={{ padding: 16, gap: 12 }}><T>Nie udało się pobrać punktów.</T><Button title="Spróbuj ponownie" onPress={load} /></View>;
   if (points === null) return <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} color={c.text} />;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <T muted>Masz {points} pkt. Motywy odblokowują się same, punkty zostają.</T>
+      <T muted>{supabase ? `Masz ${points} pkt. Motywy odblokowują się same, punkty zostają.` : 'Wybierz wygląd wszystkich aplikacji Polka na tym telefonie.'}</T>
       {THEMES.map(t => {
         const locked = points < t.points;
         const active = t.id === id;

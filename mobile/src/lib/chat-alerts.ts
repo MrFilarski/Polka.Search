@@ -21,7 +21,7 @@ export async function checkChat(notify: boolean) {
   const seen = all[session.user.id] ?? null;
   const body = alertFor(seen, now);
   await writeJson(SEEN, { [session.user.id]: merge(seen, now) });
-  if (body && notify) await Notifications.scheduleNotificationAsync({ content: { title: 'Polka.chat', body, data: { screen: 'contacts' } }, trigger: { channelId: CHANNEL } });
+  if (body && notify) await Notifications.scheduleNotificationAsync({ content: { title: 'Polka.Chat', body, data: { screen: 'contacts' } }, trigger: { channelId: CHANNEL } });
 }
 
 TaskManager.defineTask(TASK, async () => {
@@ -34,7 +34,7 @@ TaskManager.defineTask(TASK, async () => {
 export const alertsOn = () => TaskManager.isTaskRegisteredAsync(TASK);
 export async function setAlerts(on: boolean): Promise<boolean> {
   if (!on) { await BackgroundTask.unregisterTaskAsync(TASK); return false; }
-  if (!(await askForNotifications(CHANNEL, 'Polka.chat'))) return false;
+  if (!(await askForNotifications(CHANNEL, 'Polka.Chat'))) return false;
   await checkChat(false).catch(() => {}); // to, co już widać w aplikacji, nie jest nowością
   await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 15 });
   return true;

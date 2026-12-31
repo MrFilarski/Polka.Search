@@ -37,7 +37,7 @@ const MESSAGES: Record<string, string> = {
   NOT_SIGNED_IN: 'Zaloguj się, żeby zbierać punkty.',
   TITLE_LOCKED: 'Ten tytuł nie jest jeszcze zdobyty.',
   NO_PROFILE: 'Najpierw zapisz swoją nazwę w zakładce Punkty.',
-  TOO_YOUNG: 'Polka.chat jest dla osób od 16 lat.',
+  TOO_YOUNG: 'Polka.Chat jest dla osób od 16 lat.',
   OWN_NUMBER: 'To Twój własny numer.',
   TOO_MANY_INVITES: 'Masz za dużo zaproszeń bez odpowiedzi. Poczekaj, aż ktoś je przyjmie.',
   NOT_A_CONTACT: 'Tej osoby nie ma już na Twojej liście.',

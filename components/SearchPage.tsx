@@ -7,7 +7,7 @@ import type { Locale } from '@/lib/i18n';
 import { getTranslations } from '@/lib/i18n';
 import PolkaDotBackground from './PolkaDotBackground';
 import {
-  IconSun, IconMoon, IconPin, IconShare, IconThumbUp,
+  IconPin, IconShare, IconThumbUp,
   IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
   IconWeatherSun, IconWeatherCloud, IconWeatherPartly, IconWeatherRain,
   IconWeatherSnow, IconWeatherThunder, IconWeatherFog,
@@ -16,7 +16,7 @@ import {
 import { getPlaceImage } from '@/lib/images';
 import { shareResult } from '@/lib/share';
 import AiSearchBar from './AiSearchBar';
-import AppMenu from './AppMenu';
+import AppHeader from './AppHeader';
 import Board from './Board';
 import OpenNow from './OpenNow';
 import NewsTicker from './NewsTicker';
@@ -170,7 +170,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   const [loading, setLoading]   = useState(false);
   const [locating, setLocating] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [dark, setDark]         = useState(true);
   const [addressOpen, setAddressOpen] = useState(false);
   const [addressInput, setAddressInput] = useState('');
   const [error, setError]       = useState<string | null>(
@@ -210,8 +209,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   }, [visibleCats.length]);
 
   useEffect(() => {
-    const th = localStorage.getItem('theme');
-    if (th === 'light') setDark(false);
     const cats = localStorage.getItem('enabledCats');
     if (cats) try { setEnabledCats(new Set(JSON.parse(cats))); } catch { /* ignore */ }
     setLikes(new Set(takeLegacyLikes()));
@@ -234,11 +231,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     if (signedIn) refreshAccount().catch(() => setError('Nie udało się wczytać konta. Odśwież stronę.'));
     else setCurrentUser(null);
   }), [refreshAccount]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('light-theme', !dark);
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  }, [dark]);
 
   useEffect(() => {
     const lat = parseFloat(latitude), lon = parseFloat(longitude);
@@ -402,16 +394,15 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
       <div className="portal">
         <nav className="top-nav">
 
-          {/* ── Wiersz 1: logo · pogoda · lokalizacja · GPS · theme ── */}
-          <div className="nav-row1">
-            <a className="nav-logo" href="/">
-              <svg role="img" aria-label="Polka.Search" className="nav-logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-                <rect width="32" height="32" rx="7" fill="#0f0f0f"/>
-                <text x="16" y="22" textAnchor="middle" fontFamily="'Inter','Segoe UI',Arial,sans-serif" fontSize="15" fontWeight="700" letterSpacing="-1" fill="#ffffff"><tspan>P</tspan><tspan fill="#e8003d">.</tspan><tspan>S</tspan></text>
-              </svg>
-              <span className="nav-logo-text">Polka<span>.Search</span></span>
-            </a>
-
+          <AppHeader app="Search" href="/" actions={currentUser ? (
+                <UserMenu profile={currentUser} onLogout={handleLogout} onUpdateColor={handleUpdateColor} />
+              ) : (
+                <button className="icon-btn" onClick={() => setAuthOpen(true)} aria-label="Zaloguj się" title="Zaloguj się">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                </button>
+              )}>
             <div className="nav-location-group">
               {weather && (
                 <div className="weather-wrap">
@@ -459,21 +450,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
                 <IconPin /> <span className="locate-label">{locating ? 'Lokalizuję…' : locationLabel}</span>
               </button>
             </div>
-
-            <div className="nav-right">
-              {currentUser ? (
-                <UserMenu profile={currentUser} onLogout={handleLogout} onUpdateColor={handleUpdateColor} />
-              ) : (
-                <button className="icon-btn" onClick={() => setAuthOpen(true)} title="Zaloguj się">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-                  </svg>
-                </button>
-              )}
-              <button className="icon-btn" onClick={() => setDark(d => !d)} title="Motyw">{dark ? <IconSun /> : <IconMoon />}</button>
-              <AppMenu />
-            </div>
-          </div>
+          </AppHeader>
 
           <NewsTicker locationLabel={locationLabel} />
 

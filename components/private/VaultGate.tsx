@@ -5,9 +5,9 @@ import { changePassword, createVault, unlock, type Vault } from '@/lib/vault';
 
 export const MIN_PASSWORD = 10;
 
-interface Props { app: string; vault: Vault | null; onOpen: (vault: Vault, key: CryptoKey) => Promise<void> }
+interface Props { name: string; vault: Vault | null; onOpen: (vault: Vault, key: CryptoKey) => Promise<void> }
 
-export default function VaultGate({ app, vault, onOpen }: Props) {
+export default function VaultGate({ name, vault, onOpen }: Props) {
   const [recovering, setRecovering] = useState(false);
   const [restored, setRestored] = useState<Vault | null>(null);
   const [created, setCreated] = useState<{ vault: Vault; code: string; key: CryptoKey } | null>(null);
@@ -62,7 +62,7 @@ export default function VaultGate({ app, vault, onOpen }: Props) {
 
   return (
     <main className="notes notes-gate">
-      <h1 className="notes-logo">Polka<span>.{app}</span></h1>
+      <h1>{recovering ? 'Odzyskaj dostęp' : existing ? `Otwórz ${name}` : `Ustaw hasło, żeby otworzyć ${name}`}</h1>
       <p className="auth-hint">
         {restored ? 'Kopia wczytana. Podaj hasło, które obowiązywało, gdy ją robiono. Kopię z telefonu otwiera jej kod, wpisany z myślnikami.'
           : recovering ? 'Podaj kod odzyskiwania i ustaw nowe hasło.'
@@ -90,7 +90,6 @@ export default function VaultGate({ app, vault, onOpen }: Props) {
       {existing
         ? <button className="auth-link" onClick={() => { setRecovering(!recovering); setPassword(''); setRepeat(''); setError(''); }}>{recovering ? 'Pamiętam hasło' : 'Nie pamiętam hasła'}</button>
         : <label className="auth-link">Mam kopię zapasową<input type="file" hidden accept=".json,application/json" onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} /></label>}
-      <a className="auth-link" href="/">Wróć do Polka.Search</a>
     </main>
   );
 }

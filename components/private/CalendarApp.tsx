@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import AppMenu from '../AppMenu';
 import { IconGear } from '../Icons';
 import { StoreNotices, useItems, useVault } from './VaultProvider';
 import VaultSettings from './VaultSettings';
@@ -121,11 +120,10 @@ export default function CalendarApp() {
   return (
     <main className="notes">
       <div className="notes-bar">
-        <h1 className="notes-logo">Polka<span>.Calendar</span></h1>
+        <h1>Kalendarz</h1>
         <span className="notes-bar-end">
           <button className="icon-btn" aria-label="Ustawienia" title="Ustawienia" onClick={() => setSettings(true)}><IconGear /></button>
           <button className="notes-btn" onClick={lock}>Zablokuj</button>
-          <AppMenu />
         </span>
       </div>
       {notices}
