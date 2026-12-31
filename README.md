@@ -2,7 +2,7 @@
 
 ![Polka.Search preview](public/screenshot.png)
 
-**Lokalny agregator miejsc i eventów w Polsce.** Wpisz adres lub użyj GPS — aplikacja pokazuje co jest w pobliżu: restauracje, kawiarnie, bary, muzea, eventy i aktualne promocje. Działa w całości na darmowych API.
+**Lokalny agregator miejsc i eventów w Polsce.** Wpisz adres lub użyj GPS — aplikacja pokazuje co jest w pobliżu: restauracje, kawiarnie, bary, muzea i eventy. Działa w całości na darmowych API.
 
 🌐 **Live:** https://polka-search.vercel.app &nbsp;·&nbsp; 🔒 **Admin:** https://polka-search.vercel.app/admin
 
@@ -16,11 +16,12 @@
 - Promień wyszukiwania konfigurowalny przez parametry URL
 
 ### Wyniki
-- Zakładki kategorii: Odkryj · Jedzenie · Zniżki · Bary · Fitness · Sklepy · Kultura · Eventy
+- Zakładki kategorii: Odkryj · Jedzenie · Bary · Fitness · Sklepy · Kultura · Eventy
 - Dane z OpenStreetMap via Overpass API (prawdziwe miejsca, nie mock)
 - Karta hero + lista boczna + siatka kart
-- Karta szczegółów miejsca — ocena, godziny, telefon, mapa OSM embedded, udostępnianie
-- Filtrowanie wg odległości / oceny / "Otwarte teraz"
+- Karta szczegółów miejsca — godziny, telefon i strona z OSM, link do opinii w Google, mapa, udostępnianie
+- Brak danych w źródle = brak informacji w aplikacji (niczego nie zgadujemy)
+- Filtrowanie "Otwarte teraz" (tag `opening_hours` z OSM)
 - Paginacja ("Załaduj więcej")
 
 ### UI i UX
@@ -45,7 +46,7 @@
 
 ### Admin panel (`/admin`)
 - Chroniony hasłem (env `ADMIN_PASSWORD`)
-- **Analytics** — 5 kart KPI + wykres odwiedzin 30 dni (Recharts) + popularność zakładek + aktywność godzinowa
+- **Analytics** — liczba miejsc, kompletność danych i kategorie (Recharts); odwiedziny nie są mierzone
 - **Miejsca** — tabela wszystkich miejsc OSM z wyszukiwarką, sortowaniem, paginacją, linkami do mapy
 - **Użytkownicy** — lista kont z avatarami i preferencjami
 - **System** — live health check zewnętrznych API, info deploymentu, stack technologiczny
@@ -153,16 +154,13 @@ public/
 | `ADMIN_PASSWORD` | Dostęp do panelu `/admin` |
 | `BIELIK_API_KEY` | Odpowiedzi AI po polsku (bielik.ai) — endpoint gotowy |
 | `TICKETMASTER_API_KEY` | Eventy (Ticketmaster) — integracja gotowa |
-| `GOOGLE_PLACES_API_KEY` | Zdjęcia miejsc (Google Places) — integracja gotowa |
 
 ---
 
 ## Roadmap
 
 - [ ] Supabase — backend auth (zamiast localStorage) i baza danych
-- [ ] Wikimedia Commons — prawdziwe zdjęcia miejsc po nazwie/lokalizacji
 - [ ] Ticketmaster API key — prawdziwe eventy w Warszawie
 - [ ] Bielik AI — inteligentna wyszukiwarka po polsku
 - [ ] Backend feedbacku — Resend / Supabase
-- [ ] Prawdziwe godziny otwarcia z tagu `opening_hours` OSM
 - [ ] Komentarze i recenzje użytkowników

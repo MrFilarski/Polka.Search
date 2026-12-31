@@ -1,5 +1,5 @@
-const CACHE = 'polka-v1';
-const PRECACHE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
+const CACHE = 'polka-v2';
+const PRECACHE = ['/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
@@ -15,8 +15,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  // network-first for API, cache-first for assets
-  if (e.request.url.includes('/api/')) {
+  // network-first for pages and API (live data), cache-first for assets
+  if (e.request.mode === 'navigate' || e.request.url.includes('/api/')) {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
   } else {
     e.respondWith(

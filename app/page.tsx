@@ -1,23 +1,7 @@
 import { Suspense } from 'react';
 import type { Locale } from '@/lib/i18n';
-import { fetchNearbyPlaces } from '@/lib/overpass';
-import { fetchNearbyWikiPlaces } from '@/lib/wikipedia';
-import { fetchNearbyEvents } from '@/lib/ticketmaster';
-import { fetchPlacePhoto } from '@/lib/google-places';
-import { latestUpdates } from '@/lib/data';
+import { fetchNearby } from '@/lib/nearby';
 import SearchPage from '@/components/SearchPage';
-import type { SearchResult } from '@/lib/types';
-
-async function enrichWithPhotos(results: SearchResult[], lat: number, lon: number): Promise<SearchResult[]> {
-  const jobs = results.map(r =>
-    r.image ? Promise.resolve(r.image) : fetchPlacePhoto(r.name, lat, lon)
-  );
-  const photos = await Promise.allSettled(jobs);
-  return results.map((r, i) => ({
-    ...r,
-    image: photos[i].status === 'fulfilled' && photos[i].value ? photos[i].value! : r.image,
-  }));
-}
 
 // Domyślna lokalizacja — Mokotów, Warszawa
 const DEFAULT_LAT = 52.1741;
@@ -37,31 +21,13 @@ export default async function Page({ searchParams }: Props) {
   const radius = parseFloat(params.radius ?? String(DEFAULT_RADIUS));
   const query = params.query ?? '';
 
-  const [places, wiki, events] = await Promise.allSettled([
-    fetchNearbyPlaces(lat, lon, radius, query),
-    fetchNearbyWikiPlaces(lat, lon, radius),
-    fetchNearbyEvents(lat, lon, radius, query),
-  ]);
-
-  const seen = new Set<string>();
-  const merged = [
-    ...(events.status === 'fulfilled' ? events.value : []),
-    ...(places.status === 'fulfilled' ? places.value : []),
-    ...(wiki.status === 'fulfilled' ? wiki.value : []),
-  ].filter(r => {
-    const key = r.name.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).sort((a, b) => a.distance - b.distance);
-
-  const initialResults = await enrichWithPhotos(merged, lat, lon);
+  const { results, failed } = await fetchNearby(lat, lon, radius, query);
 
   return (
     <Suspense>
       <SearchPage
-        initialResults={initialResults}
-        initialUpdates={latestUpdates}
+        initialResults={results}
+        initialFailed={failed && results.length === 0}
         locale={locale}
         defaultLat={lat}
         defaultLon={lon}
