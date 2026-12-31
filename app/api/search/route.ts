@@ -14,9 +14,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Nieprawidłowa lokalizacja' }, { status: 400 });
   }
 
-  const { results, failed } = await fetchNearby(lat, lon, radius, p.get('query') ?? '');
+  const { results, failed, reason } = await fetchNearby(lat, lon, radius, p.get('query') ?? '');
   if (failed && results.length === 0) {
-    return NextResponse.json({ error: 'Źródło danych nie odpowiada' }, { status: 502 });
+    return NextResponse.json({ error: 'Źródło danych nie odpowiada', reason }, { status: 502 });
   }
   return NextResponse.json({ results });
 }

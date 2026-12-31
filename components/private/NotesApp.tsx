@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import AppMenu from '../AppMenu';
 import { IconGear } from '../Icons';
 import { StoreNotices, useItems, useVault } from './VaultProvider';
 import VaultSettings from './VaultSettings';
@@ -60,11 +59,10 @@ export default function NotesApp() {
       <div className="notes-bar">
         {view === 'trash'
           ? <button className="notes-btn" onClick={() => setView('notes')}>← Notatki</button>
-          : <h1 className="notes-logo">Polka<span>.Notes</span></h1>}
+          : <h1>Notatki</h1>}
         <span className="notes-bar-end">
           <button className="icon-btn" aria-label="Ustawienia" title="Ustawienia" onClick={() => setView('settings')}><IconGear /></button>
           <button className="notes-btn" onClick={lock}>Zablokuj</button>
-          <AppMenu />
         </span>
       </div>
       {notices}

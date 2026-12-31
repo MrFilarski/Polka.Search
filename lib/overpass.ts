@@ -113,33 +113,49 @@ interface OsmElement {
   center?: { lat: number; lon: number }; tags?: Record<string, string>;
 }
 
+async function askServer(url: string, query: string, signal: AbortSignal): Promise<OsmElement[]> {
+  const res = await fetch(url, {
+    method: 'POST',
+    body: 'data=' + encodeURIComponent(query),
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'PolkaSearch/1.0 (https://polka-search.vercel.app)',
+    },
+    signal,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  // Przeciążony serwer potrafi odpowiedzieć 200 z niepełną listą i opisem błędu w `remark`
+  if (data.remark) throw new Error('niepełna odpowiedź');
+  return data.elements ?? [];
+}
+
+const BUDGET_MS = 20000;
+const HEDGE_MS = 2500;
+
+// Wygrywa pierwsza dobra odpowiedź. Drugi serwer rusza dopiero po chwili lub po błędzie pierwszego,
+// żeby zwykłe wyszukiwanie nie obciążało obu.
 async function queryOverpass(query: string): Promise<OsmElement[]> {
-  const started = Date.now();
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    for (const url of OVERPASS_URLS) {
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          body: 'data=' + encodeURIComponent(query),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'User-Agent': 'PolkaSearch/1.0 (https://polka-search.vercel.app)',
-          },
-          signal: AbortSignal.timeout(12000),
-        });
-        if (!res.ok) throw new Error(`Overpass error: ${res.status}`);
-        const data = await res.json();
-        // Przeciążony serwer potrafi odpowiedzieć 200 z niepełną listą i opisem błędu w `remark`
-        if (data.remark) throw new Error(`Overpass error: ${data.remark}`);
-        return data.elements ?? [];
-      } catch (e) { lastError = e; }
+  const done = new AbortController();
+  const signal = AbortSignal.any([done.signal, AbortSignal.timeout(BUDGET_MS)]);
+  let firstFailed = () => {};
+  const failed = new Promise<void>(resolve => { firstFailed = resolve; });
+
+  const ask = async (url: string, index: number) => {
+    const reasons: string[] = [];
+    if (index) await Promise.race([failed, new Promise(r => setTimeout(r, HEDGE_MS))]);
+    for (let attempt = 0; attempt < 3 && !signal.aborted; attempt++) {
+      // Przeciążenie zwykle odrzuca zapytanie od razu i mija po chwili
+      if (attempt) await new Promise(r => setTimeout(r, 1500 * attempt));
+      try { return await askServer(url, query, signal); }
+      catch (e) { reasons.push(e instanceof Error ? e.message : String(e)); if (!index) firstFailed(); }
     }
-    // Przeciążenie zwykle odrzuca zapytanie od razu i mija po chwili
-    if (Date.now() - started > 8000) break;
-    await new Promise(r => setTimeout(r, 1500));
-  }
-  throw lastError;
+    throw new Error(`${new URL(url).host}: ${reasons.join(', ')}`);
+  };
+
+  try { return await Promise.any(OVERPASS_URLS.map(ask)); }
+  catch (e) { throw new Error((e as AggregateError).errors.map((x: Error) => x.message).join('; ')); }
+  finally { done.abort(); }
 }
 
 // Po wygaśnięciu Next nadal oddaje ostatnią dobrą odpowiedź i odświeża ją w tle,

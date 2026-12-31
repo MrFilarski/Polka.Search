@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import AppMenu from '@/components/AppMenu';
-import StoredTheme from '@/components/StoredTheme';
+import AppHeader from '@/components/AppHeader';
+import PolkaDotBackground from '@/components/PolkaDotBackground';
 
 export const metadata: Metadata = { title: 'Prywatność w Polce', description: 'Jakie dane przetwarza Polka, dokąd trafiają i czego nie zbieramy.' };
 
 export default function Page() {
   return (
+    <>
+    <PolkaDotBackground />
+    <header className="top-nav"><AppHeader href="/" /></header>
     <main className="notes privacy">
-      <StoredTheme />
-      <div className="notes-bar"><a className="notes-btn privacy-back" href="/">← Polka.Search</a><AppMenu /></div>
       <h1>Prywatność</h1>
       <p>Polka nie ma reklam, nie używa narzędzi śledzących i nie sprzedaje danych. Poniżej jest napisane, co dzieje się z Twoimi danymi w każdej części.</p>
       <p className="auth-hint">To wersja robocza. Brakuje w niej jeszcze danych administratora i adresu kontaktowego, a całości nie sprawdził prawnik.</p>
@@ -41,7 +42,7 @@ export default function Page() {
       </section>
 
       <section className="notes-section">
-        <h2>Polka.chat</h2>
+        <h2>Polka.Chat</h2>
         <p>Treść rozmów jest szyfrowana end-to-end i czytają ją tylko telefony rozmówców. Klucz jest zapisany na telefonie, więc po jego utracie starych wiadomości nie da się odzyskać.</p>
         <p>Wspólne wyjścia działają tak samo: propozycje i głosy to zaszyfrowane wiadomości. Głos widzi tylko osoba, która zaprasza.</p>
         <p>Gdy włączysz powiadomienia, telefon co jakiś czas sam pyta naszą bazę o nowe wiadomości. Nie korzystamy z powiadomień Google ani Apple.</p>
@@ -72,5 +73,6 @@ export default function Page() {
         <p>W pamięci przeglądarki trzymamy motyw, wybrane kategorie, polubienia, logowanie i zaszyfrowane notatki z kalendarzem. Znikną, gdy wyczyścisz dane strony.</p>
       </section>
     </main>
+    </>
   );
 }

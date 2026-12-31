@@ -24,7 +24,7 @@ export default function ContactsScreen() {
   const { me, failed, refresh } = useChat();
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
-  if (!supabase) return <T muted style={{ padding: 16 }}>Polka.chat pojawi się wkrótce.</T>;
+  if (!supabase) return <T muted style={{ padding: 16 }}>Polka.Chat pojawi się wkrótce.</T>;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
       {!ready ? <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} /> : !signedIn ? <SignIn title="Zaloguj się, żeby rozmawiać" /> : (
@@ -37,7 +37,7 @@ export default function ContactsScreen() {
             </Card>
           </Pressable>
           {me ? <Contacts me={me} /> : me === null ? <Join /> : failed
-            ? <><T>Nie udało się połączyć z Polka.chat.</T><Button title="Spróbuj ponownie" onPress={refresh} /></>
+            ? <><T>Nie udało się połączyć z Polka.Chat.</T><Button title="Spróbuj ponownie" onPress={refresh} /></>
             : <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
         </>
       )}
@@ -60,7 +60,7 @@ function Join() {
   };
   return (
     <Card style={{ gap: 12 }}>
-      <Heading>Polka.chat</Heading>
+      <Heading>Polka.Chat</Heading>
       <T>Dostaniesz własny numer. Podaj go znajomym, a oni dodadzą Cię do listy. Pisać mogą tylko osoby, których zaproszenie przyjmiesz.</T>
       <T muted size={13}>Treść rozmów jest szyfrowana end-to-end: czytają ją tylko Wasze telefony. Klucz zostaje na tym telefonie, więc po jego zmianie starych wiadomości nie da się odczytać.</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -121,7 +121,7 @@ function Contacts({ me }: { me: Me }) {
         <T bold size={14} style={{ color: '#ffffff' }}>Twój numer</T>
         <T bold size={38} selectable style={{ color: '#ffffff', fontFamily: c.font, letterSpacing: 2 }}>{me.number}</T>
       </View>
-      <Button secondary title="Wyślij numer znajomemu" onPress={() => Share.share({ message: `Mój numer w Polka.chat: ${me.number}` })} />
+      <Button secondary title="Wyślij numer znajomemu" onPress={() => Share.share({ message: `Mój numer w Polka.Chat: ${me.number}` })} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {STATUSES.map(([id, label]) => (
           <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: me.status === id }} onPress={() => setStatus(id)}

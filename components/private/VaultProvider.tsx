@@ -6,7 +6,6 @@ import { openJson, sealJson, type Vault } from '@/lib/vault';
 import VaultGate from './VaultGate';
 
 const LOCK_AFTER = 5 * 60_000;
-const NAMES: Record<string, string> = { '/notes': 'Notes', '/calendar': 'Calendar' };
 
 type Flush = () => Promise<void>;
 interface VaultContext {
@@ -69,7 +68,7 @@ export default function VaultProvider({ children }: { children: React.ReactNode 
 
   if (vault === undefined) return <main className="notes">{error && <p className="auth-error">{error}</p>}</main>;
   if (!vault || !cryptoKey) return (
-    <VaultGate app={NAMES[path] ?? 'Notes'} vault={vault} onOpen={async (v, k) => {
+    <VaultGate name={path === '/calendar' ? 'kalendarz' : 'notatki'} vault={vault} onOpen={async (v, k) => {
       setVault(v); setKey(k);
       navigator.storage?.persist?.().catch(() => {}); // prosi przeglądarkę, żeby nie kasowała danych przy braku miejsca
     }} />
