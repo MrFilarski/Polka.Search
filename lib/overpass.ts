@@ -67,10 +67,11 @@ function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
 // Klucze = pole `filter` zakładek w SearchPage
 const FILTERS: Record<string, string[]> = {
   '': [
-    '["amenity"~"^(restaurant|cafe|bar|pub|fast_food|cinema|theatre|pharmacy|library|nightclub|dentist)$"]',
-    '["shop"~"^(supermarket|convenience|clothes|electronics|books|sports|bakery|florist|hairdresser|beauty|optician|bicycle|confectionery)$"]',
+    '["amenity"~"^(restaurant|cafe|bar|pub|fast_food|cinema|theatre|pharmacy|library|nightclub|dentist|doctors|clinic|bank|post_office|veterinary)$"]',
+    '["shop"~"^(supermarket|convenience|clothes|electronics|books|sports|bakery|florist|hairdresser|beauty|optician|bicycle|confectionery|laundry|dry_cleaning|tailor)$"]',
     '["tourism"~"^(museum|gallery|attraction|hotel|hostel|viewpoint)$"]',
     '["leisure"~"^(fitness_centre|sports_centre|park)$"]',
+    '["craft"]',
   ],
   jedzenie: ['["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream)$"]', '["shop"~"^(bakery|confectionery)$"]'],
   bar: ['["amenity"~"^(bar|pub|nightclub)$"]'],
@@ -153,6 +154,7 @@ export async function fetchNearbyPlaces(
       distance,
       tags: elTags,
       image: /^File:/i.test(tags.wikimedia_commons ?? '') ? commonsUrl(tags.wikimedia_commons) : undefined,
+      osmId: `${el.type}/${el.id}`,
       lat: elLat,
       lon: elLon,
       phone: (tags.phone ?? tags['contact:phone'])?.split(';')[0].trim(),

@@ -49,7 +49,7 @@ const ALL_CATEGORIES = [
   { label: 'Rozrywka',  filter: 'rozrywka' },
 ];
 
-const DEFAULT_ACTIVE = new Set(['Odkryj','Jedzenie','Bary','Fitness','Sklepy','Kultura','Eventy']);
+const DEFAULT_ACTIVE = new Set(['Odkryj','Usługi','Jedzenie','Bary','Fitness','Sklepy','Kultura','Eventy']);
 
 function weatherIcon(code: number): React.ReactNode {
   const s = 15;

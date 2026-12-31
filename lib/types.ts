@@ -10,6 +10,7 @@ export interface SearchResult {
   image?: string;
   lat?: number;
   lon?: number;
+  osmId?: string;        // np. "node/123", stały identyfikator miejsca
   phone?: string;
   website?: string;
   openingHours?: string;
