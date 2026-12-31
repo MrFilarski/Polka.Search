@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "pl.polkasearch.app",
-      "adaptiveIcon": { "backgroundColor": "#0f0f0f", "foregroundImage": "./assets/icon.png" }
+      "adaptiveIcon": { "backgroundColor": "#e8003d", "foregroundImage": "./assets/icon-foreground.png", "backgroundImage": "./assets/icon-background.png", "monochromeImage": "./assets/icon-monochrome.png" }
     },
     "ios": { "bundleIdentifier": "pl.polkasearch.app" },
     "plugins": [

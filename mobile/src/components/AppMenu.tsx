@@ -4,6 +4,7 @@ import { Linking, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APPS, type AppId } from '../../../lib/apps.ts';
 import { useTheme } from '@/lib/theme';
+import AppIcon from './AppIcon';
 import { T } from './ui';
 
 const OPEN: Record<AppId, () => void> = {
@@ -41,9 +42,12 @@ export default function AppMenu() {
           {APPS.map(a => {
             const active = current(path) === a.id;
             return (
-              <Pressable key={a.id} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => go(OPEN[a.id])} style={[row, active && { backgroundColor: c.card }]}>
-                <T bold size={16}>Polka<T bold muted size={16}>.{a.name}</T></T>
-                <T muted size={13}>{a.text}</T>
+              <Pressable key={a.id} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => go(OPEN[a.id])} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 12 }, active && { backgroundColor: c.card }]}>
+                <AppIcon id={a.id} />
+                <View style={{ flex: 1 }}>
+                  <T bold size={16}>Polka<T bold muted size={16}>.{a.name}</T></T>
+                  <T muted size={13}>{a.text}</T>
+                </View>
               </Pressable>
             );
           })}
