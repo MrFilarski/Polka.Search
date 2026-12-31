@@ -602,6 +602,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
               Dane: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
             </span>
             <span className="footer-sep">·</span>
+            <a className="footer-feedback-btn" href="/notes">Notatki</a>
             <button className="footer-feedback-btn" onClick={() => setFeedbackOpen(true)}>
               Opinie
             </button>

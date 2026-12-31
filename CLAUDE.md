@@ -41,6 +41,11 @@
 - `lib/account.ts` (cały dostęp do konta), `AuthModal.tsx` (logowanie), `UserMenu.tsx` (avatar, pobranie danych, usunięcie konta)
 - Schemat bazy: `mobile/supabase/migrations/`. Nowa tabela z danymi użytkownika musi trafić do `export_my_data`
 
+## Polka.Notes (`/notes`)
+- Szyfrowanie: `lib/vault.ts` (test: `npm test`), zapis szyfrogramów w IndexedDB: `lib/notes-store.ts`, ekrany: `components/notes/`
+- Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
+- Linkuj do `/notes` zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
+
 ## Częste pułapki
 - **`.next` cache** — po zmianie CSS czasem trzeba `rm -rf .next` i restart serwera; stary chunk CSS jest serwowany mimo zmian w pliku
 - **Hydratacja** — nigdy `useState(new Date())` ani `useState(Math.random())` — różnica SSR/client powoduje podwójny render. Inicjalizuj jako `null`, ustaw w `useEffect`
