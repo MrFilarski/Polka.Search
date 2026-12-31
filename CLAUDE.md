@@ -83,6 +83,10 @@
 - **`redirect()` w Server Component** — powoduje błąd Performance API w Next.js 16. Używaj `useRouter().replace()` w client component
 - **Recharts** wymaga `react-is` jako peer dep — jeśli brakuje: `npm install react-is --legacy-peer-deps`
 
+## Testy
+- `npm test`: logika z `lib/`. `npm run build && npm run test:ui`: klikanie po stronie w przeglądarce (`tests/klikanie.test.mjs`), z miejscami z `tests/fake-net.mjs` zamiast OpenStreetMap
+- Zmieniasz działanie strony, dopisz lub popraw test klikania
+
 ## Konwencje
 - Komentarze tylko gdy WHY jest nieoczywisty — nie opisuj co kod robi
 - Brak error handling dla scenariuszy które nie mogą zajść

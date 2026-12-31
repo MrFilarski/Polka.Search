@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run test:ui
+        timeout-minutes: 5
   aplikacja:
     runs-on: ubuntu-latest
     timeout-minutes: 15
