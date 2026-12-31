@@ -1807,6 +1807,8 @@ a { color: inherit; text-decoration: none; }
 .calendar-pair > div { min-width: 0; }
 .calendar-form .feedback-input { min-width: 0; color-scheme: dark; font-family: inherit; }
 .light-theme .calendar-form .feedback-input { color-scheme: light; }
+.calendar-import { display: inline-flex; align-items: center; cursor: pointer; }
+.calendar-import + * { margin-top: 12px !important; }
 .calendar-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--card-radius); }
 
 /* ── Menu aplikacji ──────────────────────────────────────── */

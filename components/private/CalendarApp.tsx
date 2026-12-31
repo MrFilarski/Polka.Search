@@ -4,6 +4,7 @@ import AppMenu from '../AppMenu';
 import { IconGear } from '../Icons';
 import { StoreNotices, useItems, useVault } from './VaultProvider';
 import VaultSettings from './VaultSettings';
+import CalendarImport from './CalendarImport';
 import { addDays, addMonths, draftError, draftFromHash, emptyDraft, eventsOn, localDay, monthGrid, type CalendarEvent, type EventDraft, type Repeat } from '@/lib/calendar';
 
 const WEEKDAYS = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'];
@@ -11,10 +12,13 @@ const REPEAT_LABELS: Record<Repeat, string> = { none: 'Nie powtarza się', daily
 const show = (day: string, options: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00`).toLocaleDateString('pl-PL', options);
 const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
 
+const UNITS: Record<Repeat, string> = { none: '', daily: 'dni', weekly: 'tyg.', monthly: 'mies.', yearly: 'l.' };
+const repeatLabel = (e: EventDraft) => (e.interval ? `co ${e.interval} ${UNITS[e.repeat]}` : REPEAT_LABELS[e.repeat].toLowerCase());
+
 function when(e: CalendarEvent) {
   const hours = !e.start ? 'Cały dzień' : e.end ? `${e.start}–${e.end}` : e.start;
   const span = e.endDate && e.endDate !== e.date;
-  return [hours, span && e.repeat === 'none' && `${show(e.date, { day: 'numeric', month: 'short' })} – ${show(e.endDate, { day: 'numeric', month: 'short' })}`, e.repeat !== 'none' && REPEAT_LABELS[e.repeat].toLowerCase()].filter(Boolean).join(' · ');
+  return [hours, span && e.repeat === 'none' && `${show(e.date, { day: 'numeric', month: 'short' })} – ${show(e.endDate, { day: 'numeric', month: 'short' })}`, e.repeat !== 'none' && repeatLabel(e)].filter(Boolean).join(' · ');
 }
 
 function EventForm({ initial, onSave, onDelete, onClose }: {
@@ -60,7 +64,7 @@ function EventForm({ initial, onSave, onDelete, onClose }: {
           <div><label className="feedback-label" htmlFor="event-end">Do godziny</label><input {...field('end')} type="time" /></div>
           <div>
             <label className="feedback-label" htmlFor="event-repeat">Powtarzanie</label>
-            <select {...field('repeat')}>{Object.entries(REPEAT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+            <select {...field('repeat')} onChange={e => setDraft({ ...draft, repeat: e.target.value as Repeat, interval: undefined })}>{Object.entries(REPEAT_LABELS).map(([value, label]) => <option key={value} value={value}>{draft.interval && value === draft.repeat ? repeatLabel(draft) : label}</option>)}</select>
           </div>
           {draft.repeat !== 'none' && <div><label className="feedback-label" htmlFor="event-until">Powtarzaj do</label><input {...field('until')} type="date" min={draft.date} /></div>}
         </div>
@@ -77,7 +81,7 @@ function EventForm({ initial, onSave, onDelete, onClose }: {
 
 export default function CalendarApp() {
   const { lock } = useVault();
-  const { items: events, damaged, error, save, remove } = useItems<CalendarEvent>('events');
+  const { items: events, damaged, error, save, addMany, remove } = useItems<CalendarEvent>('events');
   // Ten ekran powstaje dopiero po podaniu hasła, więc serwer nigdy nie renderuje jego daty
   const [today, setToday] = useState(() => localDay(new Date()));
   const [selected, setSelected] = useState(today);
@@ -97,7 +101,7 @@ export default function CalendarApp() {
 
   const notices = <StoreNotices error={error} damaged={damaged} />;
   if (!events) return <main className="notes">{notices}</main>;
-  if (settings) return <VaultSettings onBack={() => setSettings(false)} />;
+  if (settings) return <VaultSettings onBack={() => setSettings(false)}><CalendarImport existing={events} onAdd={addMany} /></VaultSettings>;
 
   const select = (day: string) => { setSelected(day); setMonth(day.slice(0, 7)); };
 

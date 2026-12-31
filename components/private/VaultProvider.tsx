@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { deleteItem, getItems, getVault, putItem, type Kind } from '@/lib/private-store';
+import { deleteItem, getItems, getVault, putItem, putItems, type Kind } from '@/lib/private-store';
 import { openJson, sealJson, type Vault } from '@/lib/vault';
 import VaultGate from './VaultGate';
 
@@ -126,13 +126,19 @@ export function useItems<T extends { id: string }>(kind: Kind) {
     if (!delay) flush();
   };
 
+  // Wszystko albo nic: przerwany import nie zostawia połowy wpisów
+  const addMany = async (added: T[]) => {
+    await putItems(kind, await Promise.all(added.map(async item => ({ id: item.id, ...(await sealJson(cryptoKey, kind, item.id, item)) }))));
+    setItems(all => [...all!, ...added]);
+  };
+
   const remove = (id: string) => {
     if (pending.current?.item.id === id) { clearTimeout(pending.current.timer); pending.current = null; }
     setItems(all => all!.filter(n => n.id !== id));
     queue.current = queue.current.then(() => deleteItem(kind, id)).catch(() => setError('Nie udało się usunąć.'));
   };
 
-  return { items, damaged, error, save, remove, flush };
+  return { items, damaged, error, save, addMany, remove, flush };
 }
 
 export function StoreNotices({ error, damaged }: { error: string; damaged: number }) {
