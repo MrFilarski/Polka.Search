@@ -1718,3 +1718,68 @@ a { color: inherit; text-decoration: none; }
 .user-menu-item:disabled { opacity: 0.5; cursor: default; }
 .user-menu-item.danger { color: var(--accent2); font-weight: 700; }
 .user-menu-confirm p { font-size: 0.78rem; line-height: 1.5; color: var(--text2); padding: 8px 14px; margin: 0; }
+
+/* ── Polka.Notes ─────────────────────────────────────────── */
+.notes { max-width: 720px; min-height: 100dvh; margin: 0 auto; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 12px; }
+.notes h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.notes-logo span { color: var(--text2); }
+.notes .auth-error, .notes .auth-hint { margin: 0; }
+.notes .feedback-input { font-size: 1rem; }
+.notes form .feedback-submit { margin-top: 18px; }
+.notes form .auth-error { margin-top: 12px; }
+.notes-gate { max-width: 420px; justify-content: center; align-items: flex-start; }
+.notes-gate form { width: 100%; }
+.notes-gate .auth-link { padding: 6px 0; }
+.notes-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.notes-bar-end { display: flex; gap: 8px; }
+.notes-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.83rem;
+}
+.notes-code {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--card-radius);
+  background: var(--glass-bg);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  line-height: 1.9;
+  user-select: all;
+}
+.notes-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.notes-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notes-card { border: 1px solid var(--glass-border); border-radius: var(--card-radius); background: var(--glass-bg); }
+.notes-open { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 14px; background: none; border: none; color: var(--text); text-align: left; }
+.notes-open:disabled { cursor: default; }
+.notes-open strong { font-size: 0.98rem; overflow-wrap: anywhere; }
+.notes-preview { color: var(--text2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.notes-open time { color: var(--text2); font-family: var(--font-mono); font-size: 0.7rem; }
+.notes-pin { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.notes-card-actions { display: flex; gap: 8px; padding: 0 14px 14px; }
+.notes-empty { color: var(--text2); text-align: center; padding: 48px 0; margin: 0; }
+.notes-new {
+  position: fixed;
+  right: max(16px, calc(50vw - 344px));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  min-height: 52px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 26px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.notes-editor { padding-bottom: 16px; }
+.notes-title, .notes-body { width: 100%; background: none; border: none; outline: none; color: var(--text); font-family: inherit; padding: 4px 0; }
+.notes-title { font-size: 1.4rem; font-weight: 700; }
+.notes-body { flex: 1; min-height: 50dvh; font-size: 1rem; line-height: 1.6; resize: none; }
+.notes-section { padding: 16px 0; border-top: 1px solid var(--border); }
+.notes-section .auth-hint { margin-bottom: 14px; }
