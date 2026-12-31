@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { checkChat } from './chat-alerts';
 import { encrypt, fromBase64, identityFrom, open, safetyCode, toBase64, type Identity, type Opened, type Sealed } from './chat-crypto';
 import { describe } from './outings-plan';
 import { rpc, supabase, useSession } from './supabase';
@@ -99,7 +100,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       .subscribe();
     // Odświeża też status „dostępny”; działa, gdy połączenie na żywo zawiedzie
     const timer = setInterval(() => { if (AppState.currentState === 'active') bump(); }, 30_000);
-    const app = AppState.addEventListener('change', s => { if (s === 'active') bump(); });
+    const app = AppState.addEventListener('change', s => {
+      if (s === 'active') bump();
+      else if (s === 'background') checkChat(false).catch(() => {}); // to, co było na ekranie, nie wróci jako powiadomienie
+    });
     return () => { clearInterval(timer); app.remove(); supabase!.removeChannel(channel); };
   }, [uid, joined, refresh]);
 

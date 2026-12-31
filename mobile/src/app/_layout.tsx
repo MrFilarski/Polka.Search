@@ -18,7 +18,11 @@ export default function RootLayout() {
 function Screens() {
   const c = useTheme();
   const tapped = useLastNotificationResponse();
-  useEffect(() => { if (tapped?.notification.request.content.data?.screen === 'calendar') router.push('/calendar'); }, [tapped]);
+  useEffect(() => {
+    const screen = tapped?.notification.request.content.data?.screen;
+    if (screen === 'calendar') router.push('/calendar');
+    if (screen === 'contacts') router.navigate('/contacts');
+  }, [tapped]);
   return (
     <AreaProvider><PlacesProvider><InboxProvider><ChatProvider><OutingsProvider><PrivateProvider>
       <StatusBar style={c.dark ? 'light' : 'dark'} />

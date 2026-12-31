@@ -8,6 +8,7 @@ import SignIn from '@/components/SignIn';
 import { Button, Card, Heading, T, useInputStyle } from '@/components/ui';
 import { useChat, type Contact, type Me, type Status } from '@/lib/chat';
 import { useInbox } from '@/lib/inbox';
+import { alertsOn, setAlerts } from '@/lib/chat-alerts';
 import { useOutings } from '@/lib/outings';
 import { errorText, rpc, supabase } from '@/lib/supabase';
 import { useTheme, type Theme } from '@/lib/theme';
@@ -71,6 +72,26 @@ function Join() {
   );
 }
 
+function Alerts() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => { alertsOn().then(setOn, () => setOn(null)); }, []);
+  if (on === null) return null;
+  const change = async (next: boolean) => {
+    setOn(next);
+    const now = await setAlerts(next).catch(() => !next);
+    setOn(now); setRefused(next && !now);
+  };
+  return (
+    <Card style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <T bold style={{ flex: 1 }}>Powiadomienia</T><Switch value={on} onValueChange={change} accessibilityLabel="Powiadomienia o wiadomościach" />
+      </View>
+      <T muted size={13}>{refused ? 'Telefon nie pozwala Polce na powiadomienia. Włącz je w ustawieniach telefonu.' : 'O wiadomościach i zaproszeniach, bez treści i nazwisk. Telefon sprawdza je sam co kilkanaście minut lub rzadziej, bez pośrednictwa Google.'}</T>
+    </Card>
+  );
+}
+
 function Contacts({ me }: { me: Me }) {
   const c = useTheme();
   const input = useInputStyle();
@@ -112,6 +133,7 @@ function Contacts({ me }: { me: Me }) {
       <TextInput style={input} value={description} onChangeText={setDescription} onEndEditing={() => { if (description !== me.description) setStatus(me.status); }} maxLength={70} returnKeyType="done"
         placeholder="Twój opis, np. na spacerze" placeholderTextColor={c.text2} accessibilityLabel="Opis" />
 
+      {!elsewhere && <Alerts />}
       {elsewhere && (
         <Card style={{ gap: 10 }}>
           <T bold>Rozmowy działają na innym telefonie</T>

@@ -58,11 +58,13 @@ const key=l=>l.repeat(43)+'=', K={[C]:key('C'),[X]:key('X'),[S]:key('S')}, enc=t
 const say=(u,n,t,to)=>q(u,'chat_send',n,enc(t),K[u],to);
 await bad('violates check',()=>q(C,'chat_set_key','zly')); for(const u of [C,X,S]) await q(u,'chat_set_key',K[u]);
 await bad('NOT_A_CONTACT',()=>say(C,nX,'hej',K[X])); assert.equal((await q(C,'chat_list')).length,0);
+assert((await q(X,'chat_waiting'))[0].last_invite); assert.equal((await q(S,'chat_waiting'))[0].last_invite,null);
 let inv=(await q(X,'chat_list'))[0]; assert(inv.incoming&&inv.status==='offline');
 await q(C,'chat_respond',nX,true); assert((await q(X,'chat_list'))[0].incoming); // zapraszający nie przyjmie za kogoś
 await q(X,'chat_respond',nC,true); await say(C,nX,'hej',K[X]); await bad('violates check',()=>q(C,'chat_send',nX,'jawny tekst',K[C],K[X]));
 await bad('KEY_CHANGED',()=>say(C,nX,'hej',K[S])); await bad('KEY_CHANGED',()=>q(C,'chat_send',nX,enc('x'),K[S],K[X]));
 assert.equal((await q(C,'chat_list'))[0].public_key,K[X]); assert.equal((await q(C,'chat_list'))[0].last_mine,true);
+{const [w]=await q(X,'chat_waiting'); assert(w.last_message>0&&!w.last_invite); assert.equal((await q(C,'chat_waiting'))[0].last_message,null)}
 assert.equal((await q(X,'chat_list'))[0].unread,1); assert.equal((await q(X,'chat_thread',nC))[0].body,enc('hej')); assert.equal((await q(X,'chat_list'))[0].unread,0);
 await bad('NOT_A_CONTACT',()=>q(S,'chat_thread',nC)); assert.equal((await as(S,'select * from chat_messages')).length,0);
 await bad('permission denied',()=>as(S,`insert into chat_messages(sender,recipient,body) values('${C}','${X}','podszycie')`));

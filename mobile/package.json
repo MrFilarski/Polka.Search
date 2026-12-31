@@ -1,7 +1,7 @@
 {
   "name": "polka-search-mobile",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@noble/ciphers": "^2.5.0",
@@ -10,6 +10,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
+    "expo-background-task": "~58.0.16",
     "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
@@ -22,6 +23,7 @@
     "expo-secure-store": "~58.0.4",
     "expo-sharing": "~58.0.25",
     "expo-status-bar": "~58.0.6",
+    "expo-task-manager": "~58.0.17",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -46,7 +48,7 @@
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "test:db": "node supabase/tests/points.test.mjs supabase/migrations/0001_points.sql supabase/migrations/0002_checkins.sql supabase/migrations/0003_delete_account.sql supabase/migrations/0004_inbox.sql supabase/migrations/0005_titles.sql supabase/migrations/0006_chat.sql supabase/migrations/0007_account.sql supabase/migrations/0008_feedback.sql supabase/migrations/0009_chat_encryption.sql"
+    "test:db": "node supabase/tests/points.test.mjs supabase/migrations/0001_points.sql supabase/migrations/0002_checkins.sql supabase/migrations/0003_delete_account.sql supabase/migrations/0004_inbox.sql supabase/migrations/0005_titles.sql supabase/migrations/0006_chat.sql supabase/migrations/0007_account.sql supabase/migrations/0008_feedback.sql supabase/migrations/0009_chat_encryption.sql supabase/migrations/0010_chat_waiting.sql"
   },
   "private": true
 }
