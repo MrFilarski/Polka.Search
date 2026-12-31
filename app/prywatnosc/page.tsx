@@ -29,6 +29,7 @@ export default function Page() {
           <li><strong>Nominatim (OpenStreetMap)</strong> zamienia wpisany adres na miejsce na mapie i zaokrąglone położenie na nazwę okolicy. Łączy się z nim Twoja przeglądarka, więc widzi też adres IP.</li>
           <li><strong>Open-Meteo</strong> podaje pogodę. Dostaje położenie zaokrąglone do około kilometra oraz adres IP.</li>
           <li><strong>Overpass, Wikipedia, Ticketmaster, Google News i PIK Warszawa</strong> odpytuje nasz serwer. Mogą dostać położenie lub nazwę okolicy, ale nie Twój adres IP.</li>
+          <li><strong>Overpass (OpenStreetMap)</strong> bywa niedostępny dla naszego serwera. Wtedy o miejsca pyta go bezpośrednio Twoja przeglądarka. Dostaje położenie zaokrąglone do około 200 metrów i widzi adres IP.</li>
           <li><strong>Zdjęcia</strong> wczytują się bezpośrednio z Wikimedia Commons, Unsplash i serwisów z biletami. Serwisy te widzą adres IP.</li>
           <li><strong>Mapa OpenStreetMap</strong> wczytuje się dopiero, gdy ją otworzysz.</li>
         </ul>

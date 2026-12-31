@@ -16,6 +16,7 @@ import {
 import { getPlaceImage } from '@/lib/images';
 import { shareResult } from '@/lib/share';
 import AiSearchBar from './AiSearchBar';
+import { searchPlaces } from '@/lib/search-client';
 import AppHeader from './AppHeader';
 import Board from './Board';
 import OpenNow from './OpenNow';
@@ -282,10 +283,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     const id = ++searchId.current;
     setLoading(true); setError(null); setPageSize(12);
     try {
-      const params = new URLSearchParams({ query: q, latitude: lat, longitude: lon, radius: rad });
-      const res = await fetch(`/api/search?${params}`);
-      if (!res.ok) throw new Error();
-      const { results: found } = await res.json();
+      const found = await searchPlaces(q, lat, lon, rad);
       if (id === searchId.current) { setResults(found); setSourceDown(false); }
     } catch {
       if (id !== searchId.current) return;
