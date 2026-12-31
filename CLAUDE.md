@@ -48,6 +48,10 @@
 - Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
 - Z publicznych stron linkuj do nich zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
 
+## Polka.chat (`mobile/`)
+- Treść szyfruje `mobile/src/lib/chat-crypto.ts` (test: `npm test` w `mobile/`), klucze i zaufanie do nich: `chat.tsx`. Do bazy trafiają tylko szyfrogramy
+- Zmiana klucza rozmówcy zawsze wymaga zgody w aplikacji; nie przyjmuj nowego klucza po cichu
+
 ## Prywatność
 - `/prywatnosc` opisuje, dokąd trafiają dane. Nowe połączenie z zewnętrznym serwisem = zmiana na tej stronie
 - Położenie z GPS zaokrąglaj do 3 miejsc, pogoda dostaje 2

@@ -58,7 +58,7 @@ function Join() {
     <Card style={{ gap: 12 }}>
       <Heading>Polka.chat</Heading>
       <T>Dostaniesz własny numer. Podaj go znajomym, a oni dodadzą Cię do listy. Pisać mogą tylko osoby, których zaproszenie przyjmiesz.</T>
-      <T muted size={13}>Wiadomości są prywatne, ale nie są szyfrowane od końca do końca. Nie wysyłaj haseł ani danych karty.</T>
+      <T muted size={13}>Treść rozmów jest szyfrowana end-to-end: czytają ją tylko Wasze telefony. Klucz zostaje na tym telefonie, więc po jego zmianie starych wiadomości nie da się odczytać.</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <T style={{ flex: 1 }}>Mam co najmniej 16 lat</T><Switch value={adult} onValueChange={setAdult} accessibilityLabel="Mam co najmniej 16 lat" />
       </View>
@@ -71,7 +71,7 @@ function Join() {
 function Contacts({ me }: { me: Me }) {
   const c = useTheme();
   const input = useInputStyle();
-  const { contacts, refresh } = useChat();
+  const { contacts, elsewhere, activate, refresh } = useChat();
   const [description, setDescription] = useState(me.description);
   const [number, setNumber] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -106,6 +106,13 @@ function Contacts({ me }: { me: Me }) {
       <TextInput style={input} value={description} onChangeText={setDescription} onEndEditing={() => { if (description !== me.description) setStatus(me.status); }} maxLength={70} returnKeyType="done"
         placeholder="Twój opis, np. na spacerze" placeholderTextColor={c.text2} accessibilityLabel="Opis" />
 
+      {elsewhere && (
+        <Card style={{ gap: 10 }}>
+          <T bold>Rozmowy działają na innym telefonie</T>
+          <T>Możesz przenieść je tutaj. Dotychczasowych wiadomości ten telefon nie odczyta, a znajomi zobaczą, że zmienił się Twój klucz.</T>
+          <Button title="Używaj czatu tutaj" onPress={() => run(activate)} />
+        </Card>
+      )}
       {message && <T>{message}</T>}
       {waiting.length > 0 && <Heading size={18}>Zaproszenia</Heading>}
       {waiting.map(k => (
@@ -128,7 +135,7 @@ function Contacts({ me }: { me: Me }) {
             <View style={{ flex: 1, gap: 2 }}>
               <T bold>{k.name}{k.title ? <T muted size={13}> · {k.title}</T> : null}</T>
               <T muted size={13} numberOfLines={1}>{k.description || LABEL[k.status]}</T>
-              {k.last_body && <T size={14} bold={k.unread > 0} numberOfLines={1}>{k.last_body}</T>}
+              {k.keyChanged ? <T size={14} bold>Klucz tej osoby się zmienił</T> : k.last && <T size={14} bold={k.unread > 0} numberOfLines={1}>{k.last}</T>}
             </View>
             {k.unread > 0 && <Badge n={k.unread} />}
           </Card>

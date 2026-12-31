@@ -35,8 +35,14 @@ export default function Page() {
       <section className="notes-section">
         <h2>Konto Polka</h2>
         <p>Konto jest dobrowolne. Zapisuje adres e-mail, nazwę, polubione miejsca i ustawienia, a w aplikacji mobilnej także odwiedziny, punkty i rozmowy. Dane konta przechowuje dostawca bazy Supabase.</p>
-        <p>Dane konta nie są szyfrowane end-to-end. Dotyczy to też rozmów w Polka.chat, więc technicznie mamy do nich dostęp.</p>
+        <p>Dane konta nie są szyfrowane end-to-end, więc technicznie mamy do nich dostęp.</p>
         <p>W menu konta możesz pobrać swoje dane albo usunąć konto.</p>
+      </section>
+
+      <section className="notes-section">
+        <h2>Polka.chat</h2>
+        <p>Treść rozmów jest szyfrowana end-to-end i czytają ją tylko telefony rozmówców. Klucz jest zapisany na telefonie, więc po jego utracie starych wiadomości nie da się odzyskać.</p>
+        <p>Widzimy natomiast, kto z kim i kiedy pisze, jak długie są wiadomości oraz Twój numer, status i opis. Gdy ktoś zgłosi rozmowę, jego telefon wysyła nam jej ostatnie wiadomości w czytelnej postaci.</p>
       </section>
 
       <section className="notes-section">
