@@ -2,10 +2,11 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { APPS, type AppId } from '@/lib/apps';
+import { PRIVATE_APPS } from '@/lib/private-apps';
 import { usePopover } from '@/lib/usePopover';
 
-const HREFS: Partial<Record<AppId, string>> = { search: '/', notes: '/notes', calendar: '/calendar' };
-const isPrivate = (path: string) => path === '/notes' || path === '/calendar';
+const HREFS: Partial<Record<AppId, string>> = { search: '/', notes: '/notes', calendar: '/calendar', drive: '/drive' };
+const isPrivate = (path: string) => path in PRIVATE_APPS;
 
 export default function AppMenu() {
   const { open, setOpen, ref } = usePopover();

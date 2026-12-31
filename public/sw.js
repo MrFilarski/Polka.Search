@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Notatki i kalendarz działają bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
+// Notatki, kalendarz i dysk działają bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
 self.addEventListener('message', e => {
   if (e.data?.type !== 'cache-page') return;
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(e.data.urls)));
