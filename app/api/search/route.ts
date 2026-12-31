@@ -1,23 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchNearbyPlaces } from '@/lib/overpass';
-import { fetchNearbyWikiPlaces } from '@/lib/wikipedia';
-import { fetchNearbyEvents } from '@/lib/ticketmaster';
-import { fetchNearbyDeals } from '@/lib/deals';
-import { fetchPlacePhoto } from '@/lib/google-places';
-import { latestUpdates } from '@/lib/data';
-import type { SearchResult } from '@/lib/types';
-
-async function enrichWithPhotos(results: SearchResult[], lat: number, lon: number): Promise<SearchResult[]> {
-  // Only fetch Google photos for results that don't already have one
-  const photoJobs = results.map(r =>
-    r.image ? Promise.resolve(r.image) : fetchPlacePhoto(r.name, lat, lon)
-  );
-  const photos = await Promise.allSettled(photoJobs);
-  return results.map((r, i) => ({
-    ...r,
-    image: photos[i].status === 'fulfilled' && photos[i].value ? photos[i].value! : r.image,
-  }));
-}
+import { fetchNearby } from '@/lib/nearby';
 
 const DEFAULT_LAT = 52.1741; // Mokotów, Warszawa
 const DEFAULT_LON = 20.9962;
@@ -28,33 +10,13 @@ export async function GET(req: NextRequest) {
   const lat = parseFloat(p.get('latitude') ?? String(DEFAULT_LAT));
   const lon = parseFloat(p.get('longitude') ?? String(DEFAULT_LON));
   const radius = parseFloat(p.get('radius') ?? String(DEFAULT_RADIUS));
-  const query = p.get('query') ?? '';
-
-  // Zniżki — dedykowana zakładka, nie wywołujemy Nominatim
-  if (query === 'znizki') {
-    const deals = fetchNearbyDeals(lat, lon, radius * 3);
-    const results = await enrichWithPhotos(deals, lat, lon);
-    return NextResponse.json({ results, latestUpdates });
+  if (![lat, lon, radius].every(Number.isFinite)) {
+    return NextResponse.json({ error: 'Nieprawidłowa lokalizacja' }, { status: 400 });
   }
 
-  const [places, wiki, events] = await Promise.allSettled([
-    fetchNearbyPlaces(lat, lon, radius, query),
-    query ? Promise.resolve([]) : fetchNearbyWikiPlaces(lat, lon, radius),
-    fetchNearbyEvents(lat, lon, radius, query),
-  ]);
-
-  const seen = new Set<string>();
-  const merged = [
-    ...(events.status === 'fulfilled' ? events.value : []),
-    ...(places.status === 'fulfilled' ? places.value : []),
-    ...(wiki.status === 'fulfilled' ? wiki.value : []),
-  ].filter(r => {
-    const key = r.name.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).sort((a, b) => a.distance - b.distance);
-
-  const results = await enrichWithPhotos(merged, lat, lon);
-  return NextResponse.json({ results, latestUpdates });
+  const { results, failed } = await fetchNearby(lat, lon, radius, p.get('query') ?? '');
+  if (failed && results.length === 0) {
+    return NextResponse.json({ error: 'Źródło danych nie odpowiada' }, { status: 502 });
+  }
+  return NextResponse.json({ results });
 }

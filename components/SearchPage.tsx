@@ -2,28 +2,29 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { SearchResult, BusinessUpdate } from '@/lib/types';
+import type { SearchResult } from '@/lib/types';
 import type { Locale } from '@/lib/i18n';
 import { getTranslations } from '@/lib/i18n';
 import PolkaDotBackground from './PolkaDotBackground';
 import {
   IconSun, IconMoon, IconPin, IconShare, IconThumbUp, IconComment,
-  IconCalendar, IconStore, IconNews, IconDiscount, IconChevronLeft, IconChevronRight, IconSliders,
+  IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
   IconWeatherSun, IconWeatherCloud, IconWeatherPartly, IconWeatherRain,
   IconWeatherSnow, IconWeatherThunder, IconWeatherFog,
-  IconSearch16, IconUsers,
+  IconSearch16,
 } from './Icons';
 import { getPlaceImage } from '@/lib/images';
 import AiSearchBar from './AiSearchBar';
+import Board from './Board';
 import NewsTicker from './NewsTicker';
-import DetailModal, { getRating, getOpenStatus } from './DetailModal';
+import DetailModal from './DetailModal';
 import FeedbackModal from './FeedbackModal';
 import AuthModal, { type UserProfile } from './AuthModal';
 import UserMenu from './UserMenu';
 
 interface Props {
   initialResults: SearchResult[];
-  initialUpdates: BusinessUpdate[];
+  initialFailed: boolean;
   locale: Locale;
   defaultLat: number;
   defaultLon: number;
@@ -33,7 +34,6 @@ interface Props {
 const ALL_CATEGORIES = [
   { label: 'Odkryj',    filter: '',          alwaysOn: true },
   { label: 'Jedzenie',  filter: 'jedzenie' },
-  { label: 'Zniżki',   filter: 'znizki',   isDeals: true },
   { label: 'Bary',      filter: 'bar' },
   { label: 'Fitness',   filter: 'fitness' },
   { label: 'Sklepy',    filter: 'sklep' },
@@ -50,7 +50,7 @@ const ALL_CATEGORIES = [
   { label: 'Rozrywka',  filter: 'rozrywka' },
 ];
 
-const DEFAULT_ACTIVE = new Set(['Odkryj','Jedzenie','Zniżki','Bary','Fitness','Sklepy','Kultura','Eventy']);
+const DEFAULT_ACTIVE = new Set(['Odkryj','Usługi','Jedzenie','Bary','Fitness','Sklepy','Kultura','Eventy']);
 
 function weatherIcon(code: number): React.ReactNode {
   const s = 15;
@@ -81,31 +81,24 @@ function weatherDesc(code: number): string {
 
 function cardImg(r: SearchResult) { return r.image || getPlaceImage(r.name, r.category, r.tags, 640, 360); }
 function thumbImg(r: SearchResult) { return r.image || getPlaceImage(r.name, r.category, r.tags, 120, 90); }
-function timeAgo(iso: string) {
-  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (diff < 60) return `${diff} min temu`;
-  const h = Math.floor(diff / 60);
-  return h < 24 ? `${h} godz. temu` : `${Math.floor(h / 24)} dni temu`;
+
+function OpenBadge({ isOpen }: { isOpen?: boolean }) {
+  if (isOpen === undefined) return null;
+  return <span className={`card-open-badge ${isOpen ? 'open' : 'closed'}`}>{isOpen ? 'Otwarte' : 'Zamknięte'}</span>;
 }
 
-function HeroCard({ result, isDeal, onClick, liked, onLike }: { result: SearchResult; isDeal?: boolean; onClick: () => void; liked: boolean; onLike: () => void }) {
-  const { rating, count } = getRating(result.name);
-  const { isOpen } = getOpenStatus(result.name, result.category);
+function HeroCard({ result, onClick, liked, onLike }: { result: SearchResult; onClick: () => void; liked: boolean; onLike: () => void }) {
   return (
-    <div className={`hero-card${isDeal ? ' deal-card' : ''}`} onClick={onClick} style={{ cursor: 'pointer' }}>
+    <div className={`hero-card`} onClick={onClick} style={{ cursor: 'pointer' }}>
       <div className="hero-img-wrap">
         <img src={cardImg(result)} alt={result.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
         <div className="hero-gradient" />
-        <span className={`card-open-badge ${isOpen ? 'open' : 'closed'}`}>{isOpen ? 'Otwarte' : 'Zamknięte'}</span>
+        <OpenBadge isOpen={result.isOpen} />
+        {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
       </div>
       <div className="hero-body">
         <span className="cat-badge">{result.type === 'Event' ? <><IconCalendar /> Wydarzenie</> : <><IconStore /> Miejsce</>}</span>
         <h2 className="hero-title">{result.name}</h2>
-        <div className="card-rating">
-          <span className="rating-stars">{'★'.repeat(Math.round(rating))}{'☆'.repeat(5 - Math.round(rating))}</span>
-          <span className="rating-num">{rating.toFixed(1)}</span>
-          <span className="rating-count">({count})</span>
-        </div>
         <p className="hero-desc">{result.description}</p>
         <div className="card-meta">
           <span style={{display:'flex',alignItems:'center',gap:4}}><IconPin /> {result.address}</span>
@@ -124,22 +117,17 @@ function HeroCard({ result, isDeal, onClick, liked, onLike }: { result: SearchRe
   );
 }
 
-function GridCard({ result, isDeal, onClick, liked, onLike }: { result: SearchResult; isDeal?: boolean; onClick: () => void; liked: boolean; onLike: () => void }) {
-  const { rating } = getRating(result.name);
-  const { isOpen } = getOpenStatus(result.name, result.category);
+function GridCard({ result, onClick, liked, onLike }: { result: SearchResult; onClick: () => void; liked: boolean; onLike: () => void }) {
   return (
-    <div className={`grid-card${isDeal ? ' deal-card' : ''}`} onClick={onClick} style={{ cursor: 'pointer' }}>
+    <div className={`grid-card`} onClick={onClick} style={{ cursor: 'pointer' }}>
       <div className="grid-img-wrap">
         <img src={cardImg(result)} alt={result.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
-        <span className={`card-open-badge ${isOpen ? 'open' : 'closed'}`}>{isOpen ? 'Otwarte' : 'Zamknięte'}</span>
+        <OpenBadge isOpen={result.isOpen} />
+        {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
       </div>
       <div className="grid-body">
         <span className="source-label">{result.category} · {result.distance.toFixed(2)} km</span>
         <h3 className="grid-title">{result.name}</h3>
-        <div className="card-rating small">
-          <span className="rating-stars small">{'★'.repeat(Math.round(rating))}</span>
-          <span className="rating-num">{rating.toFixed(1)}</span>
-        </div>
         <p className="grid-desc">{result.description}</p>
         <div className="card-actions small" onClick={e => e.stopPropagation()}>
           <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike}><IconThumbUp /></button>
@@ -151,16 +139,14 @@ function GridCard({ result, isDeal, onClick, liked, onLike }: { result: SearchRe
 }
 
 function SideListCard({ result, rank, onClick }: { result: SearchResult; rank: number; onClick: () => void }) {
-  const { rating } = getRating(result.name);
-  const { isOpen } = getOpenStatus(result.name, result.category);
   return (
     <div className="side-item" onClick={onClick} style={{ cursor: 'pointer' }}>
       <span className="side-rank">{rank}</span>
       <div className="side-body">
         <h4 className="side-title">{result.name}</h4>
         <span className="side-meta">
-          <span className={`side-open-dot ${isOpen ? 'open' : 'closed'}`} />
-          {result.distance.toFixed(2)} km · ★ {rating.toFixed(1)}
+          {result.isOpen !== undefined && <span className={`side-open-dot ${result.isOpen ? 'open' : 'closed'}`} />}
+          {result.distance.toFixed(2)} km · {result.category}
         </span>
       </div>
       <div className="side-thumb">
@@ -170,30 +156,7 @@ function SideListCard({ result, rank, onClick }: { result: SearchResult; rank: n
   );
 }
 
-function UpdateCard({ update }: { update: BusinessUpdate }) {
-  return (
-    <div className="update-card">
-      <div className="update-top">
-        <span className="update-icon-lg">
-          {update.updateType === 'deal' ? <IconDiscount /> : update.updateType === 'event' ? <IconCalendar /> : <IconNews />}
-        </span>
-        <div className="update-meta-wrap">
-          <div className="update-biz">{update.businessName}</div>
-          <div className="update-source">{update.category} · {timeAgo(update.postedAt)}</div>
-        </div>
-        <span className={`update-badge ${update.updateType}`}>{update.updateType.toUpperCase()}</span>
-      </div>
-      <p className="update-text">{update.content}</p>
-      <div className="update-footer">
-        <button className="action-btn small"><IconThumbUp /> {update.likes}</button>
-        <button className="action-btn small"><IconComment /></button>
-        <button className="action-btn small"><IconShare /></button>
-      </div>
-    </div>
-  );
-}
-
-export default function SearchPage({ initialResults, initialUpdates, locale, defaultLat, defaultLon, defaultRadius }: Props) {
+export default function SearchPage({ initialResults, initialFailed, locale, defaultLat, defaultLon, defaultRadius }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = getTranslations(locale);
@@ -211,7 +174,9 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
   const [dark, setDark]         = useState(true);
   const [addressOpen, setAddressOpen] = useState(false);
   const [addressInput, setAddressInput] = useState('');
-  const [error, setError]       = useState<string | null>(null);
+  const [error, setError]       = useState<string | null>(
+    initialFailed ? 'Nie udało się pobrać danych. Spróbuj ponownie.' : null
+  );
   const [weather, setWeather]   = useState<{ temp: number; icon: React.ReactNode; desc: string } | null>(null);
   const [weatherOpen, setWeatherOpen] = useState(false);
   const [forecast, setForecast] = useState<{
@@ -221,14 +186,12 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
   const [enabledCats, setEnabledCats] = useState<Set<string>>(DEFAULT_ACTIVE);
   const [personalizujOpen, setPersonalizujOpen] = useState(false);
   const [tabsOverflow, setTabsOverflow] = useState(false);
-  const [visitors, setVisitors] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [likes, setLikes] = useState<Set<string>>(new Set());
-  const [sortBy, setSortBy] = useState<'distance' | 'rating'>('distance');
   const [filterOpen, setFilterOpen] = useState(false);
   const [pageSize, setPageSize] = useState(12);
 
@@ -265,12 +228,6 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
         }
       } catch { /* ignore */ }
     }
-
-    // visitors counter persisted in localStorage
-    const base = parseInt(localStorage.getItem('visitorBase') ?? '0', 10) || Math.floor(8400 + Math.random() * 1200);
-    const v = base + Math.floor(Math.random() * 12);
-    localStorage.setItem('visitorBase', String(v));
-    setVisitors(v);
 
     // clock — set immediately so footer renders on client only
     setNow(new Date());
@@ -434,15 +391,7 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
     syncUserField('dotColor', color);
   };
 
-  const isDeals = visibleCats[activeTab]?.isDeals ?? false;
-
-  const sortedResults = [...results].sort((a, b) => {
-    if (sortBy === 'rating') return getRating(b.name).rating - getRating(a.name).rating;
-    return a.distance - b.distance;
-  });
-  const filteredResults = filterOpen
-    ? sortedResults.filter(r => getOpenStatus(r.name, r.category).isOpen)
-    : sortedResults;
+  const filteredResults = filterOpen ? results.filter(r => r.isOpen) : results;
   const pagedResults = filteredResults.slice(0, pageSize);
 
   const hero = pagedResults[0];
@@ -542,10 +491,10 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
               {visibleCats.map((cat, i) => (
                 <button
                   key={cat.label}
-                  className={`nav-tab${activeTab === i ? ' active' : ''}${cat.isDeals ? ' deal-tab' : ''}`}
+                  className={`nav-tab${activeTab === i ? ' active' : ''}`}
                   onClick={() => handleTabClick(i)}
                 >
-                  {cat.isDeals ? <><IconDiscount />&nbsp;</> : null}{cat.label}
+                  {cat.label}
                 </button>
               ))}
             </div>
@@ -597,11 +546,6 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
 
         {/* filter bar */}
         <div className="filter-bar">
-          <div className="filter-group">
-            <button className={`filter-pill${sortBy === 'distance' ? ' active' : ''}`} onClick={() => setSortBy('distance')}>Odległość</button>
-            <button className={`filter-pill${sortBy === 'rating' ? ' active' : ''}`} onClick={() => setSortBy('rating')}>Ocena</button>
-          </div>
-          <div className="filter-sep" />
           <button className={`filter-pill toggle${filterOpen ? ' active' : ''}`} onClick={() => setFilterOpen(o => !o)}>
             <span className={`open-dot-mini ${filterOpen ? 'open' : ''}`} />
             Otwarte teraz
@@ -612,28 +556,29 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
         </div>
 
         <main className="portal-main">
+          {activeTab === 0 && <Board latitude={latitude} longitude={longitude} locationLabel={locationLabel} onSelect={setSelectedResult} />}
           {loading ? (
             <div className="loading-state"><div className="spinner" /><p>Pobieranie danych z okolicy…</p></div>
           ) : filteredResults.length === 0 ? (
             <div className="empty-state">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <h3>Brak wyników</h3>
-              <p>{filterOpen ? 'Spróbuj wyłączyć filtr "Otwarte teraz".' : 'Spróbuj zwiększyć promień lub zmień lokalizację.'}</p>
+              <p>{filterOpen ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte. Wyłącz filtr, żeby zobaczyć wszystkie.' : 'Spróbuj zwiększyć promień lub zmień lokalizację.'}</p>
               {filterOpen && <button className="filter-pill active" onClick={() => setFilterOpen(false)}>Pokaż wszystkie</button>}
             </div>
           ) : (
             <>
               <div className="primary-row">
-                <div className="primary-left">{hero && <HeroCard result={hero} isDeal={isDeals} onClick={() => setSelectedResult(hero)} liked={likes.has(hero.name)} onLike={() => handleLike(hero.name)} />}</div>
+                <div className="primary-left">{hero && <HeroCard result={hero} onClick={() => setSelectedResult(hero)} liked={likes.has(hero.name)} onLike={() => handleLike(hero.name)} />}</div>
                 <aside className="primary-side">
-                  <h3 className="side-heading">Najlepsze w pobliżu</h3>
+                  <h3 className="side-heading">Najbliżej Ciebie</h3>
                   <div className="side-list-wrap">
                     {sideList.map((r, i) => <SideListCard key={i} result={r} rank={i + 1} onClick={() => setSelectedResult(r)} />)}
                   </div>
                 </aside>
               </div>
-              {gridCards.length > 0 && <div className="grid-row">{gridCards.map((r, i) => <GridCard key={i} result={r} isDeal={isDeals} onClick={() => setSelectedResult(r)} liked={likes.has(r.name)} onLike={() => handleLike(r.name)} />)}</div>}
-              {bottomCards.length > 0 && <div className="grid-row">{bottomCards.map((r, i) => <GridCard key={i} result={r} isDeal={isDeals} onClick={() => setSelectedResult(r)} liked={likes.has(r.name)} onLike={() => handleLike(r.name)} />)}</div>}
+              {gridCards.length > 0 && <div className="grid-row">{gridCards.map((r, i) => <GridCard key={i} result={r} onClick={() => setSelectedResult(r)} liked={likes.has(r.name)} onLike={() => handleLike(r.name)} />)}</div>}
+              {bottomCards.length > 0 && <div className="grid-row">{bottomCards.map((r, i) => <GridCard key={i} result={r} onClick={() => setSelectedResult(r)} liked={likes.has(r.name)} onLike={() => handleLike(r.name)} />)}</div>}
               {pagedResults.length < filteredResults.length && (
                 <div style={{ textAlign: 'center', padding: '24px 0' }}>
                   <button className="load-more-btn" onClick={() => setPageSize(p => p + 12)}>
@@ -643,10 +588,6 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
               )}
             </>
           )}
-          <section className="updates-section">
-            <h3 className="section-heading">Aktualności od lokalnych firm</h3>
-            <div className="updates-grid">{initialUpdates.map((u, i) => <UpdateCard key={i} update={u} />)}</div>
-          </section>
         </main>
 
         {selectedResult && (
@@ -662,10 +603,6 @@ export default function SearchPage({ initialResults, initialUpdates, locale, def
           <div className="footer-inner">
             <span className="footer-item">
               <IconSearch16 /> {loading ? '…' : `${results.length} wyników`}
-            </span>
-            <span className="footer-sep">·</span>
-            <span className="footer-item">
-              <IconUsers /> {visitors.toLocaleString('pl-PL')} odwiedzających
             </span>
             <span className="footer-sep">·</span>
             <span className="footer-item">

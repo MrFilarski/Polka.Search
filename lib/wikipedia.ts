@@ -63,6 +63,9 @@ export async function fetchNearbyWikiPlaces(
       distance,
       tags: ['wikipedia', 'atrakcja'],
       image: s?.thumbnail?.source,
+      lat: h.lat,
+      lon: h.lon,
+      website: `https://pl.wikipedia.org/?curid=${h.pageid}`,
     };
   }).sort((a, b) => a.distance - b.distance);
 }

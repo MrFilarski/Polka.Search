@@ -1718,3 +1718,23 @@ a { color: inherit; text-decoration: none; }
   height: 1px;
   background: var(--glass-border);
 }
+
+.stock-photo-label {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2;
+  padding: 2px 7px; border-radius: 6px;
+  background: var(--bg); color: var(--text2);
+  font-size: 0.65rem; opacity: 0.85; pointer-events: none;
+}
+
+/* ── Tablica „Co się dzieje” ─────────────────────────────── */
+.board { margin-bottom: 24px; border-radius: var(--card-radius); overflow: hidden; border: 1px solid var(--border); background: var(--glass-bg); }
+.board-head { padding: 24px; background: #e8003d; color: #fff; }
+.board-head h1 { margin: 4px 0; font-size: clamp(2.4rem, 9vw, 5rem); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+.board-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; padding: 24px; }
+.board-col h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.board-link, .board-event { display: block; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); text-align: left; font-size: 0.95rem; }
+.board-link span { display: block; color: var(--text2); font-size: 0.78rem; }
+.board-event { display: flex; gap: 14px; }
+.board-event time { flex: 0 0 64px; font-weight: 700; }
+.board-event span { color: var(--text2); font-size: 0.82rem; }
+.board-event strong { display: block; color: var(--text); font-size: 0.95rem; }
