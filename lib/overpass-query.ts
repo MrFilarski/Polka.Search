@@ -2,6 +2,7 @@
 import type { SearchResult } from './types';
 import { parseOpeningHours, warsawNow } from './opening-hours';
 import { commonsUrl } from './wikimedia';
+import { matchesText } from './text-match';
 
 const CATEGORY_MAP: Record<string, string> = {
   restaurant: 'Restauracja', cafe: 'Kawiarnia', bar: 'Bar',
@@ -103,6 +104,9 @@ function buildQuery(lat: number, lon: number, radiusM: number, rules: Rule[]): s
   return `[out:json][timeout:15];\n(\n${parts.join('\n')}\n);\nout center tags 3000;`;
 }
 
+// Filtr spoza listy zakładek to hasło wpisane w wyszukiwarce
+const isText = (filter: string) => !Object.hasOwn(FILTERS, filter);
+
 export interface OsmElement {
   type: string; id: number; lat?: number; lon?: number;
   center?: { lat: number; lon: number }; tags?: Record<string, string>;
@@ -131,13 +135,14 @@ export function areaQuery(lat: number, lon: number, radiusKm: number, textFilter
   const radiusM = Math.min(radiusKm * 1000, 5000);
   // Jedno zapytanie obsługuje wszystkie zakładki; większy obszar przekroczyłby limit cache (2 MB)
   return buildQuery(snap(lat), snap(lon), radiusM + SNAP_MARGIN_M,
-    radiusKm <= 1 ? EVERYTHING : FILTERS[textFilter] ?? FILTERS['']);
+    radiusKm <= 1 ? EVERYTHING : isText(textFilter) ? FILTERS[''] : FILTERS[textFilter]);
 }
 
 export function toResults(
   elements: OsmElement[], lat: number, lon: number, radiusKm: number, textFilter: string
 ): { results: SearchResult[]; wikidataIds: Map<SearchResult, string> } {
-  const rules = FILTERS[textFilter] ?? FILTERS[''];
+  const text = isText(textFilter);
+  const rules = text ? EVERYTHING : FILTERS[textFilter];
   const now = warsawNow();
   const wikidataIds = new Map<SearchResult, string>();
 
@@ -157,6 +162,7 @@ export function toResults(
     if (distance > radiusKm * 1.05) continue;
 
     const category = getCategory(tags);
+    if (text && !matchesText(textFilter, [name, category, tags.cuisine, tags.brand])) continue;
     const address = buildAddress(tags);
     const elTags = getTags(tags);
 
