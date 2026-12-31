@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { searchPlaces } from '@/lib/search-client';
 import type { SearchResult } from '@/lib/types';
 
 const GROUPS = [
@@ -18,10 +19,8 @@ export default function OpenNow({ latitude, longitude, radius, onSelect }: {
   useEffect(() => {
     let current = true;
     setPlaces(null); setFailed(false);
-    const q = new URLSearchParams({ query: 'teraz', latitude, longitude, radius });
-    fetch(`/api/search?${q}`)
-      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-      .then(d => { if (current) setPlaces(d.results); })
+    searchPlaces('teraz', latitude, longitude, radius)
+      .then(found => { if (current) setPlaces(found); })
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   }, [latitude, longitude, radius, attempt]);

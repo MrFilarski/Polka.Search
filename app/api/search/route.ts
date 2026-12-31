@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   const { results, failed, reason } = await fetchNearby(lat, lon, radius, p.get('query') ?? '');
   if (failed && results.length === 0) {
-    return NextResponse.json({ error: 'Źródło danych nie odpowiada', reason }, { status: 502 });
+    return NextResponse.json({ error: 'Źródło danych nie odpowiada', reason, placesFailed: !!reason }, { status: 502 });
   }
-  return NextResponse.json({ results });
+  return NextResponse.json({ results, placesFailed: !!reason });
 }
