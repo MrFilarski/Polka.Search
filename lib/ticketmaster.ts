@@ -1,7 +1,23 @@
 import type { SearchResult } from './types';
 
-export async function fetchNearbyEvents(
-  lat: number, lon: number, radiusKm: number
+export function fetchNearbyEvents(lat: number, lon: number, radiusKm: number) {
+  return fetchEvents(lat, lon, radiusKm, { sort: 'distance,asc' });
+}
+
+// null, gdy brak klucza API
+export async function fetchUpcomingEvents(lat: number, lon: number, days = 14): Promise<SearchResult[] | null> {
+  if (!process.env.TICKETMASTER_API_KEY) return null;
+  const hour = 3600_000;
+  const now = Math.floor(Date.now() / hour) * hour; // pełna godzina, żeby działał cache
+  const iso = (t: number) => new Date(t).toISOString().replace('.000Z', 'Z');
+  const events = await fetchEvents(lat, lon, 15, {
+    sort: 'date,asc', startDateTime: iso(now), endDateTime: iso(now + days * 24 * hour),
+  });
+  return events.filter(e => e.eventDate);
+}
+
+async function fetchEvents(
+  lat: number, lon: number, radiusKm: number, extra: Record<string, string>
 ): Promise<SearchResult[]> {
   const apiKey = process.env.TICKETMASTER_API_KEY;
   if (!apiKey) return [];
@@ -12,8 +28,8 @@ export async function fetchNearbyEvents(
     radius: String(Math.ceil(radiusKm)),
     unit: 'km',
     size: '20',
-    sort: 'distance,asc',
     locale: '*',
+    ...extra,
   });
 
   const res = await fetch(

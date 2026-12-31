@@ -8,13 +8,14 @@ import { getTranslations } from '@/lib/i18n';
 import PolkaDotBackground from './PolkaDotBackground';
 import {
   IconSun, IconMoon, IconPin, IconShare, IconThumbUp, IconComment,
-  IconCalendar, IconStore, IconNews, IconChevronLeft, IconChevronRight, IconSliders,
+  IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
   IconWeatherSun, IconWeatherCloud, IconWeatherPartly, IconWeatherRain,
   IconWeatherSnow, IconWeatherThunder, IconWeatherFog,
   IconSearch16,
 } from './Icons';
 import { getPlaceImage } from '@/lib/images';
 import AiSearchBar from './AiSearchBar';
+import Board from './Board';
 import NewsTicker from './NewsTicker';
 import DetailModal from './DetailModal';
 import FeedbackModal from './FeedbackModal';
@@ -80,12 +81,6 @@ function weatherDesc(code: number): string {
 
 function cardImg(r: SearchResult) { return r.image || getPlaceImage(r.name, r.category, r.tags, 640, 360); }
 function thumbImg(r: SearchResult) { return r.image || getPlaceImage(r.name, r.category, r.tags, 120, 90); }
-function timeAgo(iso: string) {
-  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (diff < 60) return `${diff} min temu`;
-  const h = Math.floor(diff / 60);
-  return h < 24 ? `${h} godz. temu` : `${Math.floor(h / 24)} dni temu`;
-}
 
 function OpenBadge({ isOpen }: { isOpen?: boolean }) {
   if (isOpen === undefined) return null;
@@ -161,24 +156,6 @@ function SideListCard({ result, rank, onClick }: { result: SearchResult; rank: n
   );
 }
 
-interface Article { title: string; link: string; source: string; pubDate: string }
-
-function NewsCard({ article }: { article: Article }) {
-  const published = Date.parse(article.pubDate);
-  return (
-    <a className="update-card" href={article.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}>
-      <div className="update-top">
-        <span className="update-icon-lg"><IconNews /></span>
-        <div className="update-meta-wrap">
-          <div className="update-biz">{article.source}</div>
-          {!Number.isNaN(published) && <div className="update-source">{timeAgo(article.pubDate)}</div>}
-        </div>
-      </div>
-      <p className="update-text">{article.title}</p>
-    </a>
-  );
-}
-
 export default function SearchPage({ initialResults, initialFailed, locale, defaultLat, defaultLon, defaultRadius }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -200,7 +177,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   const [error, setError]       = useState<string | null>(
     initialFailed ? 'Nie udało się pobrać danych. Spróbuj ponownie.' : null
   );
-  const [news, setNews]         = useState<Article[]>([]);
   const [weather, setWeather]   = useState<{ temp: number; icon: React.ReactNode; desc: string } | null>(null);
   const [weatherOpen, setWeatherOpen] = useState(false);
   const [forecast, setForecast] = useState<{
@@ -501,7 +477,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
             </div>
           </div>
 
-          <NewsTicker locationLabel={locationLabel} onLoad={setNews} />
+          <NewsTicker locationLabel={locationLabel} />
 
           {/* ── Wiersz 2: taby · EN/PL/UK · Personalizuj ── */}
           <div className="nav-row2">
@@ -580,6 +556,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         </div>
 
         <main className="portal-main">
+          {activeTab === 0 && <Board latitude={latitude} longitude={longitude} locationLabel={locationLabel} onSelect={setSelectedResult} />}
           {loading ? (
             <div className="loading-state"><div className="spinner" /><p>Pobieranie danych z okolicy…</p></div>
           ) : filteredResults.length === 0 ? (
@@ -610,12 +587,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
                 </div>
               )}
             </>
-          )}
-          {news.length > 0 && (
-            <section className="updates-section">
-              <h3 className="section-heading">Wiadomości z okolicy</h3>
-              <div className="updates-grid">{news.slice(0, 6).map(a => <NewsCard key={a.link} article={a} />)}</div>
-            </section>
           )}
         </main>
 
