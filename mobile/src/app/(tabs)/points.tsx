@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Switch, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import SignIn from '@/components/SignIn';
+import Dots from '@/components/Dots';
 import { Button, Card, T } from '@/components/ui';
 import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
 import { levelFor, nextTheme, useTheme } from '@/lib/theme';
@@ -97,10 +98,13 @@ function Wallet({ session }: { session: Session }) {
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
+      <View style={{ padding: 18, borderRadius: 12, overflow: 'hidden', backgroundColor: c.brand }}>
+        <Dots />
+        <T bold size={14} style={{ color: '#ffffff' }}>Twoje punkty</T>
+        <T bold size={52} style={{ color: '#ffffff' }}>{points}</T>
+        <T bold size={17} style={{ color: '#ffffff' }}>{levelFor(points)}</T>
+      </View>
       <Card>
-        <T muted size={13}>Twoje punkty</T>
-        <T bold size={40}>{points}</T>
-        <T bold>{levelFor(points)}</T>
         {next && (
           <View style={{ gap: 6, marginVertical: 6 }}>
             <View accessible accessibilityLabel={`Postęp do motywu ${next.name}: ${points} z ${next.points} punktów`} style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import PlaceRow from '@/components/PlaceRow';
+import Dots from '@/components/Dots';
 import { Button, T } from '@/components/ui';
 import { getBoard, getTemperature, searchPlaces, type Article, type Board, type Coords, type Place } from '@/lib/api';
 import { useArea } from '@/lib/area';
@@ -67,7 +68,8 @@ export default function Today() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 32 }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={c.text} />}>
-      <View style={{ backgroundColor: c.brand, padding: 20, gap: 6 }}>
+      <View style={{ backgroundColor: c.brand, padding: 20, gap: 6, overflow: 'hidden' }}>
+        <Dots />
         <T bold size={16} style={WHITE}>{now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}</T>
         <T size={56} style={[WHITE, { fontWeight: '900', lineHeight: 56, letterSpacing: -2 }]}>{'Co się\ndzieje'}</T>
         <T bold size={16} style={WHITE}>{coords.label}{temp !== null ? ` · ${temp}°C` : ''}</T>

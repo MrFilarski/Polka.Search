@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import CheckIn from '@/components/CheckIn';
 import { Image, Linking, Platform, ScrollView, Share, View } from 'react-native';
+import Dots from '@/components/Dots';
 import { Button, T } from '@/components/ui';
 import { usePlaces } from '@/lib/favorites';
 import { useTheme } from '@/lib/theme';
@@ -31,9 +32,10 @@ export default function PlaceScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
       {p.image && <Image source={{ uri: p.image }} style={{ width: '100%', height: 200, borderRadius: 12, backgroundColor: c.border }} />}
-      <View style={{ gap: 4 }}>
-        <T bold size={24}>{p.name}</T>
-        <T muted>{p.category}</T>
+      <View style={{ gap: 4, padding: 18, borderRadius: 12, overflow: 'hidden', backgroundColor: c.brand }}>
+        <Dots />
+        <T bold size={24} style={{ color: '#ffffff' }}>{p.name}</T>
+        <T bold style={{ color: '#ffffff' }}>{p.category}</T>
       </View>
       {p.isOpen !== undefined && <T bold style={{ color: p.isOpen ? c.open : c.closed }}>{p.isOpen ? 'Otwarte' : 'Zamknięte'}</T>}
       {date ? <T>{date}</T> : <T>{p.hoursToday ?? 'Aktualnych godzin otwarcia nie podano'}</T>}
