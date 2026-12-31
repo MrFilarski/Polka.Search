@@ -50,10 +50,11 @@
 - `lib/account.ts` (cały dostęp do konta), `AuthModal.tsx` (logowanie), `UserMenu.tsx` (avatar, pobranie danych, usunięcie konta)
 - Schemat bazy: `mobile/supabase/migrations/`. Nowa tabela z danymi użytkownika musi trafić do `export_my_data`
 
-## Prywatne aplikacje: Polka.Notes (`/notes`) i Polka.Calendar (`/calendar`)
+## Prywatne aplikacje: Polka.Notes (`/notes`), Polka.Calendar (`/calendar`) i Polka.Drive (`/drive`)
 - Szyfrowanie: `lib/vault.ts` (test: `npm test`), zapis szyfrogramów w IndexedDB: `lib/private-store.ts`, ekrany: `components/private/`
-- `VaultProvider.tsx` trzyma klucz w pamięci i blokuje po 5 minutach; dane czytaj i zapisuj przez `useItems('notes' | 'events')`
+- `VaultProvider.tsx` trzyma klucz w pamięci i blokuje po 5 minutach; dane czytaj i zapisuj przez `useItems('notes' | 'events' | 'drive')`; lista ścieżek: `lib/private-apps.ts`
 - Daty kalendarza to lokalne napisy `RRRR-MM-DD` i `GG:MM` (`lib/calendar.ts`), nie `Date`
+- Dysk: `lib/drive.ts` (szyfrowanie kawałków, drzewo folderów, format kopii) i `lib/drive-store.ts`. Osobna baza `polka-drive`; opis pliku zapisuj po treści, a zapis treści zawsze w `whileWriting`, bo `removeOrphans` kasuje kawałki bez opisu
 - Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
 - Z publicznych stron linkuj do nich zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
 

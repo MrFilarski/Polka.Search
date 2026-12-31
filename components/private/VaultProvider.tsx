@@ -1,7 +1,8 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { deleteItem, getItems, getVault, putItem, putItems, type Kind } from '@/lib/private-store';
+import { deleteItems, getItems, getVault, putItem, putItems, type Kind } from '@/lib/private-store';
+import { PRIVATE_APPS } from '@/lib/private-apps';
 import { openJson, sealJson, type Vault } from '@/lib/vault';
 import VaultGate from './VaultGate';
 
@@ -15,18 +16,20 @@ interface VaultContext {
   lock: () => Promise<void>;
   reset: () => void;
   flushAll: Flush;
+  keepAwake: () => void;
   onFlush: (flush: Flush) => () => void;
 }
 
 const Context = createContext<VaultContext | null>(null);
 export const useVault = () => useContext(Context)!;
 
-// Klucz żyje tylko w pamięci tego układu strony, więc przejście z notatek do kalendarza nie pyta o hasło ponownie
+// Klucz żyje tylko w pamięci tego układu strony, więc przejście między prywatnymi aplikacjami nie pyta o hasło ponownie
 export default function VaultProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [vault, setVault] = useState<Vault | null | undefined>(undefined); // undefined = jeszcze nie wczytany
   const [cryptoKey, setKey] = useState<CryptoKey | null>(null);
   const [error, setError] = useState('');
+  const lastActive = useRef(0);
   const flushes = useRef(new Set<Flush>());
 
   useEffect(() => {
@@ -43,37 +46,38 @@ export default function VaultProvider({ children }: { children: React.ReactNode 
 
   const flushAll = useCallback(async () => { await Promise.all([...flushes.current].map(f => f())); }, []);
   const onFlush = useCallback((f: Flush) => { flushes.current.add(f); return () => { flushes.current.delete(f); }; }, []);
+  // Długie dodawanie pliku i oglądanie filmu to też praca, choć nikt nie dotyka ekranu
+  const keepAwake = useCallback(() => { lastActive.current = Date.now(); }, []);
   const lock = useCallback(async () => { await flushAll(); setKey(null); }, [flushAll]);
   const reset = useCallback(() => { setKey(null); setVault(null); }, []);
 
   useEffect(() => {
     if (!cryptoKey) return;
-    let last = Date.now();
-    const active = () => { last = Date.now(); };
+    keepAwake();
     // Uśpiony telefon wstrzymuje zegar, więc po powrocie liczy się czas, a nie liczba tyknięć
-    const check = () => { if (Date.now() - last > LOCK_AFTER) lock(); };
+    const check = () => { if (Date.now() - lastActive.current > LOCK_AFTER) lock(); };
     const visibility = () => { if (document.hidden) flushAll(); else check(); };
     const timer = setInterval(check, 10_000);
     const events = ['pointerdown', 'keydown', 'input'];
-    events.forEach(e => window.addEventListener(e, active));
+    events.forEach(e => window.addEventListener(e, keepAwake));
     window.addEventListener('pagehide', flushAll);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       clearInterval(timer);
-      events.forEach(e => window.removeEventListener(e, active));
+      events.forEach(e => window.removeEventListener(e, keepAwake));
       window.removeEventListener('pagehide', flushAll);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [cryptoKey, lock, flushAll]);
+  }, [cryptoKey, lock, flushAll, keepAwake]);
 
   if (vault === undefined) return <main className="notes">{error && <p className="auth-error">{error}</p>}</main>;
   if (!vault || !cryptoKey) return (
-    <VaultGate name={path === '/calendar' ? 'kalendarz' : 'notatki'} vault={vault} onOpen={async (v, k) => {
+    <VaultGate name={PRIVATE_APPS[path]?.name ?? 'dane'} vault={vault} onOpen={async (v, k) => {
       setVault(v); setKey(k);
       navigator.storage?.persist?.().catch(() => {}); // prosi przeglądarkę, żeby nie kasowała danych przy braku miejsca
     }} />
   );
-  return <Context.Provider value={{ vault, cryptoKey, setVault, lock, reset, flushAll, onFlush }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ vault, cryptoKey, setVault, lock, reset, flushAll, keepAwake, onFlush }}>{children}</Context.Provider>;
 }
 
 // Odszyfrowana lista elementów jednego rodzaju i ich zapis
@@ -131,10 +135,10 @@ export function useItems<T extends { id: string }>(kind: Kind) {
     setItems(all => [...all!, ...added]);
   };
 
-  const remove = (id: string) => {
-    if (pending.current?.item.id === id) { clearTimeout(pending.current.timer); pending.current = null; }
-    setItems(all => all!.filter(n => n.id !== id));
-    queue.current = queue.current.then(() => deleteItem(kind, id)).catch(() => setError('Nie udało się usunąć.'));
+  const remove = (...ids: string[]) => {
+    if (pending.current && ids.includes(pending.current.item.id)) { clearTimeout(pending.current.timer); pending.current = null; }
+    setItems(all => all!.filter(n => !ids.includes(n.id)));
+    queue.current = queue.current.then(() => deleteItems(kind, ids)).catch(() => setError('Nie udało się usunąć.'));
   };
 
   return { items, damaged, error, save, addMany, remove, flush };

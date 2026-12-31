@@ -15,8 +15,9 @@ export default function Page() {
       <p className="auth-hint">To wersja robocza. Brakuje w niej jeszcze danych administratora i adresu kontaktowego, a całości nie sprawdził prawnik.</p>
 
       <section className="notes-section">
-        <h2>Notatki i kalendarz</h2>
+        <h2>Notatki, kalendarz i dysk</h2>
         <p>Szyfrują się na Twoim urządzeniu hasłem, którego nie znamy, i nie są nigdzie wysyłane. Nie możemy ich odczytać ani odzyskać. Jeśli stracisz hasło i kod odzyskiwania, nikt ich nie otworzy.</p>
+        <p>Pliki w Polka.Drive szyfrują się razem z nazwami i folderami i zostają w tej przeglądarce. Plik, który pobierzesz z dysku, jest już zwykłym, niezaszyfrowanym plikiem.</p>
         <p>W aplikacji mobilnej zamiast hasła jest losowy klucz zapisany na telefonie, a dostępu pilnuje blokada ekranu. Bez kopii zapasowej wpisy znikną razem z telefonem. Przypomnienia planuje sam telefon i przechowuje ich godziny poza naszym szyfrowaniem. Nazwę wydarzenia pokażą tylko wtedy, gdy na to pozwolisz.</p>
         <p>Szyfrowania nie sprawdził jeszcze nikt niezależny.</p>
       </section>
@@ -71,7 +72,7 @@ export default function Page() {
       <section className="notes-section">
         <h2>Serwer i pamięć przeglądarki</h2>
         <p>Strona działa na serwerach Vercel, które jak każdy serwer widzą adres IP i adres otwieranej strony. Wyszukiwanie liczy się we Frankfurcie, ale Vercel to firma z USA, więc część danych technicznych może trafić poza Unię Europejską. Kroje pisma podajemy sami, bez łączenia z Google.</p>
-        <p>W pamięci przeglądarki trzymamy motyw, wybrane kategorie, polubienia, logowanie i zaszyfrowane notatki z kalendarzem. Znikną, gdy wyczyścisz dane strony.</p>
+        <p>W pamięci przeglądarki trzymamy motyw, wybrane kategorie, polubienia, logowanie i zaszyfrowane notatki, kalendarz i pliki z dysku. Znikną, gdy wyczyścisz dane strony.</p>
       </section>
     </main>
     </>
