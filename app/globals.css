@@ -787,10 +787,11 @@ a { color: inherit; text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ── Portal wrapper — sits above canvas ──────────────────── */
-.portal { position: relative; z-index: 1; min-height: 100vh; }
+.portal { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; }
 
 /* ── Main layout ─────────────────────────────────────────── */
 .portal-main {
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px 20px 48px;
@@ -1004,39 +1005,43 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
 }
 
-/* ── Site footer ─────────────────────────────────────────── */
+/* ── Stopka: na końcu strony, w kolorze paska aplikacji ──── */
 .site-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 90;
-  background: var(--bg2);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-top: 1px solid var(--glass-border);
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+  position: relative;
+  isolation: isolate;
+  margin-top: auto;
+  background: var(--brand);
+  color: #fff;
 }
 .footer-inner {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 6px 20px;
   flex-wrap: wrap;
-  font-size: 0.72rem;
-  color: var(--text2);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 20px max(20px, calc(50vw - 680px)) calc(20px + env(safe-area-inset-bottom));
 }
-.footer-item {
+.footer-inner p { margin: 0; }
+.footer-status { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.footer-status strong { font-family: var(--font-heading); text-transform: var(--heading-case); font-size: 1.05rem; font-weight: 800; }
+.footer-links { display: flex; gap: 8px; }
+.footer-links a, .footer-links button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 18px;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
-.footer-sep { color: var(--border); user-select: none; }
-.footer-right-sep { margin-left: auto; }
-.footer-attr a { color: var(--text2); text-decoration: none; }
-.footer-attr a:hover { color: var(--accent); }
-.footer-time { color: var(--text); font-variant-numeric: tabular-nums; }
+.footer-links a:hover, .footer-links button:hover { background: rgba(0,0,0,0.55); }
+.footer-attr { font-size: 0.8rem; }
+.footer-attr a { text-decoration: underline; text-underline-offset: 2px; }
+.site-footer :focus-visible { outline-color: #fff; }
 
 /* ── Updates section ─────────────────────────────────────── */
 .updates-section { margin-top: 24px; }
@@ -1105,6 +1110,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── AI Search Bar ───────────────────────────────────────── */
 .aisb-wrap {
+  width: 100%;
   max-width: 860px;
   margin: 16px auto 0;
   padding: 0 20px;
@@ -1315,15 +1321,7 @@ a { color: inherit; text-decoration: none; }
   .side-title { font-size: 0.82rem; }
   .side-meta { font-size: 0.7rem; }
 
-  /* Footer: two rows */
-  .footer-inner {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    padding: 6px 10px;
-    font-size: 0.68rem;
-  }
-  .footer-right-sep { margin-left: 0; }
-  .footer-attr { display: none; }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: 22px; padding: 28px 20px calc(28px + env(safe-area-inset-bottom)); }
 
   /* Modal: full screen on mobile */
   .modal-panel { width: 100vw; border-left: none; }
@@ -1338,20 +1336,6 @@ a { color: inherit; text-decoration: none; }
   .updates-grid { grid-template-columns: 1fr; }
   .section-heading { font-size: 1rem; }
 }
-
-/* ── Footer feedback button ──────────────────────────────── */
-.footer-feedback-btn {
-  background: none;
-  border: none;
-  color: var(--text2);
-  font-size: 0.78rem;
-  font-family: inherit;
-  padding: 0;
-  cursor: pointer;
-  transition: color 0.15s;
-  white-space: nowrap;
-}
-.footer-feedback-btn:hover { color: var(--accent); }
 
 /* ── Feedback modal ──────────────────────────────────────── */
 .feedback-backdrop {

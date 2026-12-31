@@ -11,7 +11,6 @@ import {
   IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
   IconWeatherSun, IconWeatherCloud, IconWeatherPartly, IconWeatherRain,
   IconWeatherSnow, IconWeatherThunder, IconWeatherFog,
-  IconSearch16,
 } from './Icons';
 import { getPlaceImage } from '@/lib/images';
 import { shareResult } from '@/lib/share';
@@ -156,6 +155,9 @@ function SideListCard({ result, rank, onClick }: { result: SearchResult; rank: n
   );
 }
 
+const plural = new Intl.PluralRules('pl');
+const RESULT_WORDS: Record<string, string> = { one: 'wynik', few: 'wyniki', many: 'wyników', other: 'wyników' };
+
 export default function SearchPage({ initialResults, initialFailed, locale, defaultLat, defaultLon, defaultRadius }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -186,7 +188,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   const [enabledCats, setEnabledCats] = useState<Set<string>>(DEFAULT_ACTIVE);
   const [personalizujOpen, setPersonalizujOpen] = useState(false);
   const [tabsOverflow, setTabsOverflow] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -214,11 +215,6 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     const cats = localStorage.getItem('enabledCats');
     if (cats) try { setEnabledCats(new Set(JSON.parse(cats))); } catch { /* ignore */ }
     setLikes(new Set(takeLegacyLikes()));
-
-    // clock — set immediately so footer renders on client only
-    setNow(new Date());
-    const tick = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(tick);
   }, []);
 
   const refreshAccount = useCallback(async () => {
@@ -598,29 +594,19 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
         )}
 
         <footer className="site-footer">
+          <PolkaDots brand />
           <div className="footer-inner">
-            <span className="footer-item">
-              <IconSearch16 /> {loading ? '…' : `${results.length} wyników`}
-            </span>
-            <span className="footer-sep">·</span>
-            <span className="footer-item">
-              <IconPin /> promień {radius} km
-            </span>
-            <span className="footer-sep">·</span>
-            <span className="footer-item footer-time">
-              {now ? now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : ''}
-              &nbsp;
-              {now ? now.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}
-            </span>
-            <span className="footer-sep footer-right-sep">·</span>
-            <span className="footer-item footer-attr">
-              Dane: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
-            </span>
-            <span className="footer-sep">·</span>
-            <a className="footer-feedback-btn" href="/prywatnosc">Prywatność</a>
-            <button className="footer-feedback-btn" onClick={() => setFeedbackOpen(true)}>
-              Opinie
-            </button>
+            <p className="footer-status">
+              <strong>Polka.Search</strong>
+              {!loading && <span>{results.length} {RESULT_WORDS[plural.select(results.length)]} w promieniu {radius.replace('.', ',')} km</span>}
+            </p>
+            <nav className="footer-links" aria-label="Stopka">
+              <a href="/prywatnosc">Prywatność</a>
+              <button onClick={() => setFeedbackOpen(true)}>Opinie</button>
+            </nav>
+            <p className="footer-attr">
+              Dane: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">współtwórcy OpenStreetMap</a> i <a href="https://pl.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
+            </p>
           </div>
         </footer>
       </div>
