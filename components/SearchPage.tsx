@@ -598,7 +598,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
           <div className="footer-inner">
             <p className="footer-status">
               <strong>Polka.Search</strong>
-              {!loading && <span>{results.length} {RESULT_WORDS[plural.select(results.length)]} w promieniu {radius.replace('.', ',')} km</span>}
+              {!loading && results.length > 0 && <span>{results.length} {RESULT_WORDS[plural.select(results.length)]} w promieniu {radius.replace('.', ',')} km</span>}
             </p>
             <nav className="footer-links" aria-label="Stopka">
               <a href="/prywatnosc">Prywatność</a>
