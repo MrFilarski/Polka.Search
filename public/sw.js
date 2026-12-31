@@ -13,10 +13,10 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Polka.Notes działa bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
+// Notatki i kalendarz działają bez internetu: strona i jej pliki trafiają do pamięci przy pierwszej wizycie
 self.addEventListener('message', e => {
-  if (e.data?.type !== 'cache-notes') return;
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/notes', '/notes.webmanifest', ...e.data.urls])));
+  if (e.data?.type !== 'cache-page') return;
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(e.data.urls)));
 });
 
 self.addEventListener('fetch', e => {

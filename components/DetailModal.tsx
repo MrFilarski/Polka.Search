@@ -1,7 +1,8 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { getPlaceImage } from '@/lib/images';
+import { calendarLink } from '@/lib/calendar';
 import { IconPin, IconShare, IconThumbUp, IconCalendar, IconClose } from './Icons';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 export default function DetailModal({ result, onClose, onLike, liked }: Props) {
   const phone = result.phone;
+  const [mapOpen, setMapOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -121,6 +123,7 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
             <button className="modal-action-btn" onClick={handleShare}>
               <IconShare /> Udostępnij
             </button>
+            {result.eventDate && <a className="modal-action-btn" href={calendarLink(result)}><IconCalendar /> Do kalendarza</a>}
             {result.type === 'Business' && (
               <a className="modal-action-btn" href={reviewsUrl} target="_blank" rel="noopener noreferrer">Opinie w Google</a>
             )}
@@ -139,7 +142,9 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
           {/* map */}
           {mapSrc && (
             <div className="modal-map">
-              <iframe src={mapSrc} width="100%" height="220" style={{ border: 0, borderRadius: 10 }} loading="lazy" title="Mapa" />
+              {mapOpen
+                ? <iframe src={mapSrc} width="100%" height="220" style={{ border: 0, borderRadius: 10 }} title="Mapa" />
+                : <button className="modal-map-open" onClick={() => setMapOpen(true)}>Pokaż mapę<span>Wczyta się z OpenStreetMap</span></button>}
             </div>
           )}
         </div>

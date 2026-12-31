@@ -1,0 +1,54 @@
+import type { Metadata } from 'next';
+import AppMenu from '@/components/AppMenu';
+import StoredTheme from '@/components/StoredTheme';
+
+export const metadata: Metadata = { title: 'Prywatność w Polce', description: 'Jakie dane przetwarza Polka, dokąd trafiają i czego nie zbieramy.' };
+
+export default function Page() {
+  return (
+    <main className="notes privacy">
+      <StoredTheme />
+      <div className="notes-bar"><a className="notes-btn privacy-back" href="/">← Polka.Search</a><AppMenu /></div>
+      <h1>Prywatność</h1>
+      <p>Polka nie ma reklam, nie używa narzędzi śledzących i nie sprzedaje danych. Poniżej jest napisane, co dzieje się z Twoimi danymi w każdej części.</p>
+      <p className="auth-hint">To wersja robocza. Brakuje w niej jeszcze danych administratora i adresu kontaktowego, a całości nie sprawdził prawnik.</p>
+
+      <section className="notes-section">
+        <h2>Notatki i kalendarz</h2>
+        <p>Szyfrują się na Twoim urządzeniu hasłem, którego nie znamy, i nie są nigdzie wysyłane. Nie możemy ich odczytać ani odzyskać. Jeśli stracisz hasło i kod odzyskiwania, nikt ich nie otworzy.</p>
+        <p>Szyfrowania nie sprawdził jeszcze nikt niezależny.</p>
+      </section>
+
+      <section className="notes-section">
+        <h2>Szukanie miejsc</h2>
+        <p>Położenie z GPS pobieramy dopiero, gdy o to poprosisz, i od razu zaokrąglamy do około 100 metrów. Położenie i szukane hasło trafiają tam, skąd pochodzą wyniki:</p>
+        <ul>
+          <li><strong>Nominatim (OpenStreetMap)</strong> zamienia wpisany adres na miejsce na mapie i zaokrąglone położenie na nazwę okolicy. Łączy się z nim Twoja przeglądarka, więc widzi też adres IP.</li>
+          <li><strong>Open-Meteo</strong> podaje pogodę. Dostaje położenie zaokrąglone do około kilometra oraz adres IP.</li>
+          <li><strong>Overpass, Wikipedia, Ticketmaster, Google News i PIK Warszawa</strong> odpytuje nasz serwer. Mogą dostać położenie lub nazwę okolicy, ale nie Twój adres IP.</li>
+          <li><strong>Zdjęcia</strong> wczytują się bezpośrednio z Wikimedia Commons, Unsplash i serwisów z biletami. Serwisy te widzą adres IP.</li>
+          <li><strong>Mapa OpenStreetMap</strong> wczytuje się dopiero, gdy ją otworzysz.</li>
+        </ul>
+        <p>Linki do biletów, tras i opinii prowadzą na zewnętrzne strony, które mają własne zasady.</p>
+      </section>
+
+      <section className="notes-section">
+        <h2>Konto Polka</h2>
+        <p>Konto jest dobrowolne. Zapisuje adres e-mail, nazwę, polubione miejsca i ustawienia, a w aplikacji mobilnej także odwiedziny, punkty i rozmowy. Dane konta przechowuje dostawca bazy Supabase.</p>
+        <p>Dane konta nie są szyfrowane end-to-end. Dotyczy to też rozmów w Polka.chat, więc technicznie mamy do nich dostęp.</p>
+        <p>W menu konta możesz pobrać swoje dane albo usunąć konto.</p>
+      </section>
+
+      <section className="notes-section">
+        <h2>Opinie</h2>
+        <p>Opinia z formularza zapisuje się bez konta i adresu e-mail, dlatego nie możemy na nią odpisać. Opinie starsze niż rok są usuwane przy zapisie kolejnych.</p>
+      </section>
+
+      <section className="notes-section">
+        <h2>Serwer i pamięć przeglądarki</h2>
+        <p>Strona działa na serwerach Vercel, które jak każdy serwer widzą adres IP i adres otwieranej strony. Kroje pisma podajemy sami, bez łączenia z Google.</p>
+        <p>W pamięci przeglądarki trzymamy motyw, wybrane kategorie, polubienia, logowanie i zaszyfrowane notatki z kalendarzem. Znikną, gdy wyczyścisz dane strony.</p>
+      </section>
+    </main>
+  );
+}

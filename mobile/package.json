@@ -36,7 +36,7 @@
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
-    "test:db": "node supabase/tests/points.test.mjs supabase/migrations/0001_points.sql supabase/migrations/0002_checkins.sql supabase/migrations/0003_delete_account.sql supabase/migrations/0004_inbox.sql supabase/migrations/0005_titles.sql supabase/migrations/0006_chat.sql supabase/migrations/0007_account.sql"
+    "test:db": "node supabase/tests/points.test.mjs supabase/migrations/0001_points.sql supabase/migrations/0002_checkins.sql supabase/migrations/0003_delete_account.sql supabase/migrations/0004_inbox.sql supabase/migrations/0005_titles.sql supabase/migrations/0006_chat.sql supabase/migrations/0007_account.sql supabase/migrations/0008_feedback.sql"
   },
   "private": true
 }

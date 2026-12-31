@@ -88,6 +88,14 @@ assert.equal((await as(S,'select export_my_data() r'))[0].r.czat_wiadomosci.leng
 const src=(await db.query("select prosrc from pg_proc where proname='export_my_data'")).rows[0].prosrc;
 for (const {t} of (await db.query("select distinct conrelid::regclass::text t from pg_constraint where contype='f' and confrelid='auth.users'::regclass")).rows)
   if (t!=='qr_tokens') assert(src.includes('public.'+t+' '),'brak w eksporcie: '+t);
+// Opinie: bez konta, tylko przez funkcję, z limitem dziennym
+const anon=async(q,p=[])=>{await db.exec('set role anon');try{return (await db.query(q,p)).rows}finally{await db.exec('reset role')}};
+await anon('select send_feedback($1,$2)',['Inne',' Fajne ']); await as(C,"select send_feedback('Inne','x')");
+await bad('violates check',()=>anon("select send_feedback('Inne','  ')")); await bad('violates check',()=>anon('select send_feedback($1,$2)',['Inne','x'.repeat(2001)]));
+await bad('permission denied',()=>anon('select * from feedback')); await bad('permission denied',()=>as(C,"insert into feedback(category,message) values('a','b')"));
+await db.exec("update feedback set created_at=now()-interval '2 years' where message='x'"); await anon("select send_feedback('Inne','y')");
+assert.deepEqual((await db.query('select message from feedback order by id')).rows.map(r=>r.message),['Fajne','y']);
+await db.exec("insert into feedback(category,message) select 'a','b' from generate_series(1,198)"); await bad('DAILY_LIMIT',()=>anon("select send_feedback('a','b')"));
 await bad('NOT_SIGNED_IN',()=>as('','select delete_my_account()'));
 await as(X,'select delete_my_account()');
 assert.equal((await db.query('select * from checkins where user_id=$1',[X])).rows.length,0); assert.equal((await db.query('select * from account_settings')).rows.length,0);

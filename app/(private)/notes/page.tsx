@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import NotesApp from '@/components/notes/NotesApp';
+import NotesApp from '@/components/private/NotesApp';
 
 export const metadata: Metadata = {
   title: 'Polka.Notes',

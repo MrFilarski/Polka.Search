@@ -15,6 +15,7 @@ import {
 } from './Icons';
 import { getPlaceImage } from '@/lib/images';
 import AiSearchBar from './AiSearchBar';
+import AppMenu from './AppMenu';
 import Board from './Board';
 import NewsTicker from './NewsTicker';
 import DetailModal from './DetailModal';
@@ -242,7 +243,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
   useEffect(() => {
     const lat = parseFloat(latitude), lon = parseFloat(longitude);
     if (isNaN(lat) || isNaN(lon)) return;
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}`
       + `&current=temperature_2m,weathercode`
       + `&hourly=temperature_2m,weathercode,precipitation_probability`
       + `&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max`
@@ -298,19 +299,20 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
     if (!navigator.geolocation) { setAddressOpen(true); return; }
     setLocating(true); setError(null);
     navigator.geolocation.getCurrentPosition(pos => {
-      const lat = String(pos.coords.latitude.toFixed(6));
-      const lon = String(pos.coords.longitude.toFixed(6));
+      // Około 100 m: wystarcza do szukania w okolicy, a dokładny adres nie opuszcza telefonu
+      const lat = pos.coords.latitude.toFixed(3);
+      const lon = pos.coords.longitude.toFixed(3);
       setLatitude(lat); setLongitude(lon);
-      setLocationLabel(`${parseFloat(lat).toFixed(4)}°N, ${parseFloat(lon).toFixed(4)}°E`);
+      setLocationLabel(`${lat}°N, ${lon}°E`);
       setLocating(false);
       fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=pl`, { headers: { 'User-Agent': 'PolkaSearch/1.0' } })
         .then(r => r.json()).then(d => {
           const a = d.address;
-          const lbl = [a?.road, a?.suburb ?? a?.neighbourhood, a?.city ?? a?.town].filter(Boolean).join(', ');
+          const lbl = [a?.suburb ?? a?.neighbourhood, a?.city ?? a?.town].filter(Boolean).join(', ');
           if (lbl) setLocationLabel(lbl);
         }).catch(() => {});
       doSearch(visibleCats[activeTab]?.filter ?? '', lat, lon, radius);
-    }, () => { setLocating(false); setAddressOpen(true); }, { timeout: 8000, enableHighAccuracy: true });
+    }, () => { setLocating(false); setAddressOpen(true); }, { timeout: 8000 });
   };
 
   const handleGeocodeAddress = async (e: React.FormEvent) => {
@@ -457,6 +459,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
                 </button>
               )}
               <button className="icon-btn" onClick={() => setDark(d => !d)} title="Motyw">{dark ? <IconSun /> : <IconMoon />}</button>
+              <AppMenu />
             </div>
           </div>
 
@@ -602,7 +605,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
               Dane: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
             </span>
             <span className="footer-sep">·</span>
-            <a className="footer-feedback-btn" href="/notes">Notatki</a>
+            <a className="footer-feedback-btn" href="/prywatnosc">Prywatność</a>
             <button className="footer-feedback-btn" onClick={() => setFeedbackOpen(true)}>
               Opinie
             </button>
