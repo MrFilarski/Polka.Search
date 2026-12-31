@@ -37,8 +37,9 @@
 - `components/admin/adminFetch.ts` — helper który dodaje nagłówek automatycznie
 
 ## Auth użytkowników
-- localStorage: `ps_users` (lista kont), `ps_current_user` (aktywne)
-- Komponenty: `AuthModal.tsx` (rejestracja/login), `UserMenu.tsx` (dropdown z avatarem)
+- Konto Polka: Supabase, logowanie kodem z e-maila, wspólne z `mobile/`. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY`; bez nich strona działa bez kont
+- `lib/account.ts` (cały dostęp do konta), `AuthModal.tsx` (logowanie), `UserMenu.tsx` (avatar, pobranie danych, usunięcie konta)
+- Schemat bazy: `mobile/supabase/migrations/`. Nowa tabela z danymi użytkownika musi trafić do `export_my_data`
 
 ## Częste pułapki
 - **`.next` cache** — po zmianie CSS czasem trzeba `rm -rf .next` i restart serwera; stary chunk CSS jest serwowany mimo zmian w pliku

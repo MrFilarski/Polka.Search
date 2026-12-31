@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.2.9",
     "opening_hours": "^3.17.0",
     "react": "19.2.4",
