@@ -1,20 +1,28 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import PlaceRow from '@/components/PlaceRow';
 import { Button, T } from '@/components/ui';
-import { getBoard, getTemperature, type Article, type Board } from '@/lib/api';
+import { getBoard, getTemperature, searchPlaces, type Article, type Board, type Coords, type Place } from '@/lib/api';
 import { useArea } from '@/lib/area';
-import { usePlaces } from '@/lib/favorites';
+import { placeId, usePlaces } from '@/lib/favorites';
+import { readJson, writeJson } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+
+const CACHE = 'board-v1';
+interface Saved { at: number; coords: Coords; board: Board }
+const QUICK = [['Apteki i lekarze', 'zdrowie'], ['Usługi', 'uslugi'], ['Jedzenie', 'jedzenie'], ['Sklepy', 'sklep'], ['Transport', 'transport']] as const;
 
 const WHITE = { color: '#ffffff' };
 
 export default function Today() {
   const c = useTheme();
-  const { coords, notice, locate } = useArea();
+  const { coords, notice, locate, setCategory } = useArea();
   const { select } = usePlaces();
   const [board, setBoard] = useState<Board | null>(null);
   const [temp, setTemp] = useState<number | null>(null);
+  const [open, setOpen] = useState<Place[]>([]);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
 
@@ -22,12 +30,24 @@ export default function Today() {
     const id = ++request.current;
     setFailed(false); setTemp(null);
     getTemperature(coords).then(t => { if (id === request.current) setTemp(t); }).catch(() => {});
+    searchPlaces(coords, '', 1).then(p => { if (id === request.current) setOpen(p.filter(x => x.isOpen).slice(0, 4)); }).catch(() => {});
     try {
       const b = await getBoard(coords);
-      if (id === request.current) setBoard(b);
-    } catch { if (id === request.current) { setBoard(null); setFailed(true); } }
+      if (id !== request.current) return;
+      setBoard(b); setSavedAt(null);
+      writeJson(CACHE, { at: Date.now(), coords, board: b } satisfies Saved);
+    } catch {
+      const old = await readJson<Saved>(CACHE);
+      if (id !== request.current) return;
+      const usable = old && old.coords.lat === coords.lat && old.coords.lon === coords.lon;
+      if (usable) {
+        // Bez minionych wydarzeń; te bez godziny zostają do końca dnia
+        const events = old.board.events?.filter(e => Date.parse(e.eventDate!.length > 10 ? e.eventDate! : `${e.eventDate}T23:59:59`) > Date.now()) ?? null;
+        setBoard({ ...old.board, events }); setSavedAt(old.at);
+      } else { setBoard(null); setFailed(true); }
+    }
   }, [coords]);
-  useEffect(() => { setBoard(null); load(); }, [load]);
+  useEffect(() => { setBoard(null); setOpen([]); load(); }, [load]);
 
   const now = new Date();
   const empty = board && !board.events?.length && !board.culture.length && !board.news.length;
@@ -58,6 +78,7 @@ export default function Today() {
         {notice && <T>{notice}</T>}
         {failed && <View style={{ gap: 12 }}><T>Nie udało się pobrać informacji.</T><Button title="Spróbuj ponownie" onPress={load} /></View>}
         {!board && !failed && <ActivityIndicator color={c.text} />}
+        {savedAt !== null && <T muted>Brak połączenia. Pokazuję informacje z {new Date(savedAt).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</T>}
         {empty && <T muted>Nie mamy teraz nic nowego z tej okolicy.</T>}
 
         {!!board?.events?.length && (
@@ -81,7 +102,19 @@ export default function Today() {
           </View>
         )}
         {board && links('Kultura w Warszawie', board.culture)}
+        {open.length > 0 && (
+          <View style={{ gap: 10 }}>
+            <T bold size={22}>Otwarte teraz obok</T>
+            {open.map(p => <PlaceRow key={placeId(p)} place={p} />)}
+          </View>
+        )}
         {board && links('Wiadomości', board.news)}
+        <View style={{ gap: 10 }}>
+          <T bold size={22}>Szukasz czegoś?</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {QUICK.map(([label, id]) => <Button key={id} secondary title={label} onPress={() => { setCategory(id); router.navigate('/explore'); }} />)}
+          </View>
+        </View>
         <T muted size={12}>Źródła: Ticketmaster, PIK Warszawa, Google News, Open-Meteo</T>
       </View>
     </ScrollView>

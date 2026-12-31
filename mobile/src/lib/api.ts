@@ -27,18 +27,25 @@ async function getJson(url: string, headers?: Record<string, string>) {
   } finally { clearTimeout(timer); }
 }
 
-export async function searchPlaces(c: Coords, query: string, radius = 0.8): Promise<Place[]> {
+export async function searchPlaces(c: Coords, query: string, radius: number): Promise<Place[]> {
   const q = new URLSearchParams({ latitude: String(c.lat), longitude: String(c.lon), radius: String(radius), query });
   return (await getJson(`${API}/api/search?${q}`)).results;
 }
 
 export interface Board { events: Place[] | null; culture: Article[]; news: Article[] }
 
-export function getBoard(c: Coords): Promise<Board> {
+export async function getBoard(c: Coords): Promise<Board> {
   // Bez nazwy okolicy pytamy o ogólne wiadomości z Polski
   const location = c.label === 'Twoja okolica' ? 'Polska' : c.label;
   const q = new URLSearchParams({ latitude: String(c.lat), longitude: String(c.lon), location });
-  return getJson(`${API}/api/board?${q}`);
+  try {
+    return await getJson(`${API}/api/board?${q}`);
+  } catch (e) {
+    // Starsza wersja strony nie ma jeszcze tablicy, ale ma wiadomości
+    if (!(e instanceof Error) || e.message !== 'HTTP 404') throw e;
+    const { articles } = await getJson(`${API}/api/news?location=${encodeURIComponent(location)}`);
+    return { events: null, culture: [], news: articles };
+  }
 }
 
 export async function getTemperature(c: Coords): Promise<number> {

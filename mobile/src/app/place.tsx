@@ -16,6 +16,18 @@ export default function PlaceScreen() {
     ? `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${encodeURIComponent(p.name)})`
     : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
 
+  const calendar = () => {
+    const day = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const start = p.eventDate!.length > 10 ? new Date(p.eventDate!) : new Date(`${p.eventDate}T00:00:00`);
+    const utc = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    // Źródło nie podaje końca, więc wpisujemy 2 godziny albo cały dzień
+    const dates = p.eventDate!.length > 10
+      ? `${utc(start)}/${utc(new Date(start.getTime() + 2 * 3600_000))}`
+      : `${day(start)}/${day(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1))}`;
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: p.name, dates, location: p.address, details: p.website ?? '' });
+    Linking.openURL(`https://calendar.google.com/calendar/render?${q}`);
+  };
+
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
       {p.image && <Image source={{ uri: p.image }} style={{ width: '100%', height: 200, borderRadius: 12, backgroundColor: c.border }} />}
@@ -30,6 +42,7 @@ export default function PlaceScreen() {
       <View style={{ gap: 10 }}>
         <CheckIn place={p} />
         {p.lat !== undefined && p.lon !== undefined && <Button title="Pokaż na mapie i wyznacz trasę" onPress={() => Linking.openURL(map)} />}
+        {p.eventDate && <Button secondary title="Dodaj do Kalendarza Google" onPress={calendar} />}
         {p.phone && <Button secondary title={`Zadzwoń: ${p.phone}`} onPress={() => Linking.openURL(`tel:${p.phone!.replace(/[^\d+]/g, '')}`)} />}
         {p.website && <Button secondary title={p.type === 'Event' ? 'Szczegóły i bilety' : 'Strona internetowa'} onPress={() => Linking.openURL(p.website!)} />}
         {p.type === 'Business' && <Button secondary title="Opinie w Google" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`)} />}

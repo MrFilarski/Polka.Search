@@ -41,4 +41,10 @@ await db.exec('set role anon'); await bad('permission denied',()=>db.query('sele
 assert.equal((await as(X,'select my_points() r'))[0].r,25); assert.equal((await as(C,'select * from checkins')).length,0);
 assert.equal((await as(X,"select progress from my_badges() where code='explorer'"))[0].progress,5);
 assert.equal((await as(X,'select * from my_balances()'))[0].balance,0); // nie do wymiany na nagrody
+await bad('NOT_SIGNED_IN',()=>as('','select delete_my_account()'));
+await as(X,'select delete_my_account()');
+assert.equal((await db.query('select * from checkins where user_id=$1',[X])).rows.length,0);
+assert.equal((await db.query('select * from auth.users')).rows.length,2);
+await as(S,'select delete_my_account()'); // pracownik: punkty klientów zostają
+assert((await db.query('select * from points_ledger where user_id=$1',[C])).rows.length>0);
 console.log('ALL OK');

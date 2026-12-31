@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Switch, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import SignIn from '@/components/SignIn';
 import { Button, Card, T } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useTheme } from '@/lib/theme';
 
 interface Balance { merchant_id: string | null; merchant_name: string | null; wallet: 'local' | 'shared'; balance: number }
 interface Badge { code: string; name: string; progress: number; goal: number }
+interface Visit { id: number; place_name: string; points: number; created_at: string }
 interface Rank { place: number; display_name: string; visits: number; is_me: boolean }
 
 export default function Points() {
@@ -33,6 +34,7 @@ function Wallet({ session }: { session: Session }) {
   const [ranking, setRanking] = useState<Rank[]>([]);
   const [points, setPoints] = useState(0);
   const [hasPartners, setHasPartners] = useState(false);
+  const [visits, setVisits] = useState<Visit[]>([]);
   const [isStaff, setIsStaff] = useState(false);
   const [name, setName] = useState('');
   const [visible, setVisible] = useState(false);
@@ -40,12 +42,13 @@ function Wallet({ session }: { session: Session }) {
 
   const refresh = useCallback(async () => {
     try {
-      const [mine, b, g, r, staff, partners] = await Promise.all([
+      const [mine, b, g, r, staff, partners, history] = await Promise.all([
         rpc<number>('my_points'), rpc<Balance[]>('my_balances'), rpc<Badge[]>('my_badges'), rpc<Rank[]>('monthly_ranking'),
         supabase!.from('merchant_staff').select('merchant_id').limit(1),
         supabase!.from('merchants').select('id').limit(1),
+        supabase!.from('checkins').select('id, place_name, points, created_at').order('created_at', { ascending: false }).limit(10),
       ]);
-      setPoints(mine); setHasPartners(!!partners.data?.length); setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
+      setPoints(mine); setVisits(history.data ?? []); setHasPartners(!!partners.data?.length); setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
     } catch (e) { setMessage(errorText(e)); }
   }, []);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -82,6 +85,14 @@ function Wallet({ session }: { session: Session }) {
     if (!error) { setVisible(show); refresh(); }
   };
 
+  const deleteAccount = () => Alert.alert('Usunąć konto?', 'Znikną też Twoje punkty, odznaki i historia wizyt. Tego nie da się cofnąć.', [
+    { text: 'Anuluj', style: 'cancel' },
+    { text: 'Usuń konto', style: 'destructive', onPress: async () => {
+      try { await rpc('delete_my_account'); await supabase!.auth.signOut({ scope: 'local' }); }
+      catch (e) { setMessage(errorText(e)); }
+    } },
+  ]);
+
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
@@ -109,6 +120,14 @@ function Wallet({ session }: { session: Session }) {
       ))}
       </>}
 
+      {visits.length > 0 && <T bold size={17}>Ostatnie wizyty</T>}
+      {visits.map(v => (
+        <View key={v.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          <T style={{ flex: 1 }}>{v.place_name}</T>
+          <T muted>{new Date(v.created_at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })} · +{v.points}</T>
+        </View>
+      ))}
+
       <T bold size={17}>Odznaki</T>
       {badges.map(b => (
         <Card key={b.code} style={{ opacity: b.progress >= b.goal ? 1 : 0.6 }}><T>{b.progress >= b.goal ? '★ ' : ''}{b.name}</T><T muted size={13}>{b.progress} z {b.goal}</T></Card>
@@ -127,6 +146,7 @@ function Wallet({ session }: { session: Session }) {
 
       {isStaff && <Button title="Panel lokalu: skanuj klienta" onPress={() => router.push('/scan')} />}
       <Button secondary title="Wyloguj" onPress={() => { supabase!.auth.signOut(); }} />
+      <Button secondary title="Usuń konto" onPress={deleteAccount} />
     </>
   );
 }
