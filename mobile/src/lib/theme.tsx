@@ -46,8 +46,6 @@ export const THEMES: { id: string; name: string; hint: string; points: number; c
     colors: { ...dark, radius: 2, control: 2, line: 1, upper: true, font: serif, dots: ['#fcd34d'], bg: '#14110a', card: '#211c10', text2: '#c2b48d', border: '#3d3419', accent: '#fcd34d', onAccent: '#14110a', brand: '#5f3a0a' } },
 ];
 
-const LEVELS = [[0, 'Nowy sąsiad'], [25, 'Bywalec'], [100, 'Odkrywca'], [500, 'Legenda dzielnicy']] as const;
-export const levelFor = (points: number) => LEVELS.filter(([min]) => points >= min).at(-1)![1];
 export const nextTheme = (points: number) => THEMES.find(t => t.points > points);
 export const unlockedBetween = (before: number, after: number) => THEMES.find(t => t.points > before && t.points <= after);
 

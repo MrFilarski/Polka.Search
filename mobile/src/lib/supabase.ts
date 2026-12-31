@@ -35,6 +35,8 @@ const MESSAGES: Record<string, string> = {
   ALREADY_TODAY: 'Masz już dziś punkty za to miejsce. Wróć jutro.',
   DAILY_LIMIT: 'Dzisiejszy limit 5 miejsc wykorzystany. Wróć jutro.',
   NOT_SIGNED_IN: 'Zaloguj się, żeby zbierać punkty.',
+  TITLE_LOCKED: 'Ten tytuł nie jest jeszcze zdobyty.',
+  NO_PROFILE: 'Najpierw zapisz swoją nazwę w zakładce Punkty.',
   QR_INVALID: 'Kod wygasł albo został już użyty. Poproś klienta o nowy.',
   TOO_SOON: 'Ta osoba dostała już punkty za tę wizytę.',
   NOT_ENOUGH_POINTS: 'Za mało punktów na tę nagrodę.',

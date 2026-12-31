@@ -20,6 +20,7 @@ function Screens() {
         <Stack.Screen name="place" options={{ title: 'Szczegóły' }} />
         <Stack.Screen name="map" options={{ title: 'Mapa' }} />
         <Stack.Screen name="message" options={{ title: 'Wiadomość' }} />
+        <Stack.Screen name="titles" options={{ title: 'Tytuły' }} />
         <Stack.Screen name="themes" options={{ title: 'Motywy' }} />
         <Stack.Screen name="scan" options={{ title: 'Panel lokalu' }} />
       </Stack>

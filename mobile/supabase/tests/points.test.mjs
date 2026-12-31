@@ -30,7 +30,7 @@ await bad('row-level security',()=>as(C,`insert into points_ledger(user_id,merch
 await bad('row-level security',()=>as(C,`insert into merchant_staff values('${M}','${C}')`));
 await bad('permission denied',()=>as(X,`select balance_of('${C}','shared',null)`)); await bad('permission denied',()=>as(S,'select consume_token($1,$2)',[t,M]));
 assert.equal((await as(X,'select * from points_ledger')).length,0); assert.equal((await as(C,'select * from qr_tokens')).length,0);
-console.log(await as(C,'select * from my_balances()'),await as(C,'select * from my_badges()'),await as(C,'select * from monthly_ranking()')); 
+console.log(await as(C,'select * from my_balances()'),await as(C,'select * from my_titles()'),await as(C,'select * from monthly_ranking()')); 
 const ci=(u,o,la=52.1741,q='select check_in($1,$2,52.1741,20.9962,$3,20.9962) r')=>as(u,q,[o,'Test',la]);
 assert.equal((await ci(X,'node/1'))[0].r,5);
 await bad('ALREADY_TODAY',()=>ci(X,'node/1')); await bad('TOO_FAR',()=>ci(X,'node/2',52.1761)); await bad('TOO_FAR',()=>ci(X,'node/2',null));
@@ -39,7 +39,13 @@ for (const n of [2,3,4,5]) await ci(X,'way/'+n,52.1750); await bad('DAILY_LIMIT'
 await bad('row-level security',()=>as(X,`insert into checkins(user_id,osm_id,place_name) values('${X}','node/7','x')`));
 await db.exec('set role anon'); await bad('permission denied',()=>db.query('select my_points()')); await db.exec('reset role');
 assert.equal((await as(X,'select my_points() r'))[0].r,25); assert.equal((await as(C,'select * from checkins')).length,0);
-assert.equal((await as(X,"select progress from my_badges() where code='explorer'"))[0].progress,5);
+assert.equal((await as(X,"select progress from my_titles() where code='explorer'"))[0].progress,5);
+await bad('NO_PROFILE',()=>as(X,"select set_title('explorer')"));
+await as(X,`insert into profiles(user_id,display_name,show_in_ranking) values('${X}','Ola',true) on conflict (user_id) do update set user_id=excluded.user_id, display_name=excluded.display_name, show_in_ranking=excluded.show_in_ranking`);
+await bad('TITLE_LOCKED',()=>as(X,"select set_title('legend')")); await bad('TITLE_LOCKED',()=>as(X,"select set_title('xyz')"));
+await bad('permission denied',()=>as(X,"update profiles set title='Król'")); await bad('permission denied',()=>as(X,`select * from titles_of('${C}')`));
+await as(X,"select set_title('explorer')"); assert.equal((await as(C,'select * from monthly_ranking()')).find(r=>r.display_name==='Ola').title,'Odkrywca');
+await as(X,'select set_title(null)'); assert.equal((await as(X,'select title from profiles'))[0].title,null);
 assert.equal((await as(X,'select * from my_balances()'))[0].balance,0); // nie do wymiany na nagrody
 assert.equal((await as(C,'select * from messages')).length,1); // tylko własna wiadomość powitalna
 assert.equal((await db.query("select send_to_all('T','B') n")).rows[0].n,3);

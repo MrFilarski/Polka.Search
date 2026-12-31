@@ -7,12 +7,11 @@ import SignIn from '@/components/SignIn';
 import Dots from '@/components/Dots';
 import { Button, Card, DotProgress, Heading, T } from '@/components/ui';
 import { errorText, rpc, supabase, useSession } from '@/lib/supabase';
-import { levelFor, nextTheme, useTheme } from '@/lib/theme';
+import { nextTheme, useTheme } from '@/lib/theme';
 
 interface Balance { merchant_id: string | null; merchant_name: string | null; wallet: 'local' | 'shared'; balance: number }
-interface Badge { code: string; name: string; progress: number; goal: number }
 interface Visit { id: number; place_name: string; points: number; created_at: string }
-interface Rank { place: number; display_name: string; visits: number; is_me: boolean }
+interface Rank { place: number; display_name: string; title: string | null; visits: number; is_me: boolean }
 
 export default function Points() {
   const { session, ready } = useSession();
@@ -31,7 +30,7 @@ function Wallet({ session }: { session: Session }) {
   const [qr, setQr] = useState<{ token: string; until: number } | null>(null);
   const [left, setLeft] = useState(0);
   const [balances, setBalances] = useState<Balance[]>([]);
-  const [badges, setBadges] = useState<Badge[]>([]);
+  const [title, setTitle] = useState<string | null>(null);
   const [ranking, setRanking] = useState<Rank[]>([]);
   const [points, setPoints] = useState(0);
   const [hasPartners, setHasPartners] = useState(false);
@@ -43,13 +42,14 @@ function Wallet({ session }: { session: Session }) {
 
   const refresh = useCallback(async () => {
     try {
-      const [mine, b, g, r, staff, partners, history] = await Promise.all([
-        rpc<number>('my_points'), rpc<Balance[]>('my_balances'), rpc<Badge[]>('my_badges'), rpc<Rank[]>('monthly_ranking'),
+      const [mine, b, r, profile, staff, partners, history] = await Promise.all([
+        rpc<number>('my_points'), rpc<Balance[]>('my_balances'), rpc<Rank[]>('monthly_ranking'),
+        supabase!.from('profiles').select('title').maybeSingle(),
         supabase!.from('merchant_staff').select('merchant_id').limit(1),
         supabase!.from('merchants').select('id').limit(1),
         supabase!.from('checkins').select('id, place_name, points, created_at').order('created_at', { ascending: false }).limit(10),
       ]);
-      setPoints(mine); setVisits(history.data ?? []); setHasPartners(!!partners.data?.length); setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
+      setPoints(mine); setVisits(history.data ?? []); setHasPartners(!!partners.data?.length); setBalances(b); setTitle(profile.data?.title ?? null); setRanking(r); setIsStaff(!!staff.data?.length);
     } catch (e) { setMessage(errorText(e)); }
   }, []);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -86,7 +86,7 @@ function Wallet({ session }: { session: Session }) {
     if (!error) { setVisible(show); refresh(); }
   };
 
-  const deleteAccount = () => Alert.alert('Usunąć konto?', 'Znikną też Twoje punkty, odznaki i historia wizyt. Tego nie da się cofnąć.', [
+  const deleteAccount = () => Alert.alert('Usunąć konto?', 'Znikną też Twoje punkty, tytuły i historia wizyt. Tego nie da się cofnąć.', [
     { text: 'Anuluj', style: 'cancel' },
     { text: 'Usuń konto', style: 'destructive', onPress: async () => {
       try { await rpc('delete_my_account'); await supabase!.auth.signOut({ scope: 'local' }); }
@@ -98,12 +98,18 @@ function Wallet({ session }: { session: Session }) {
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
-      <View style={{ padding: 18, borderRadius: c.radius, overflow: 'hidden', backgroundColor: c.brand }}>
+      <View style={{ padding: 18, borderRadius: c.radius, overflow: 'hidden', backgroundColor: c.brand, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Dots />
-        <T bold size={14} style={{ color: '#ffffff' }}>Twoje punkty</T>
-        <T bold size={52} style={{ color: '#ffffff', fontFamily: c.font }}>{points}</T>
-        <T bold size={17} style={{ color: '#ffffff' }}>{levelFor(points)}</T>
+        <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: c.bg, borderWidth: 4, borderColor: c.dots[0], alignItems: 'center', justifyContent: 'center' }}>
+          <T bold size={34} style={{ fontFamily: c.font }}>{(name.trim()[0] ?? '?').toUpperCase()}</T>
+        </View>
+        <View style={{ flex: 1 }}>
+          <T bold size={20} numberOfLines={1} style={{ color: '#ffffff', fontFamily: c.font }}>{name.trim() || 'Twój profil'}</T>
+          {title && <T bold size={15} style={{ color: '#ffffff' }}>{title}</T>}
+          <T bold size={30} style={{ color: '#ffffff', fontFamily: c.font }}>{points} pkt</T>
+        </View>
       </View>
+      <Button title={title ? 'Zmień tytuł' : 'Wybierz tytuł'} onPress={() => router.push('/titles')} />
       <Card>
         {next && (
           <View style={{ gap: 6, marginVertical: 6 }}>
@@ -141,14 +147,9 @@ function Wallet({ session }: { session: Session }) {
         </View>
       ))}
 
-      <Heading size={18}>Odznaki</Heading>
-      {badges.map(b => (
-        <Card key={b.code} style={{ opacity: b.progress >= b.goal ? 1 : 0.6 }}><T>{b.progress >= b.goal ? '★ ' : ''}{b.name}</T><T muted size={13}>{b.progress} z {b.goal}</T></Card>
-      ))}
-
       <Heading size={18}>Ranking miesiąca (wizyty)</Heading>
       {ranking.length === 0 && <T muted>Nikt jeszcze nie dołączył.</T>}
-      {ranking.map((r, i) => <T key={i} bold={r.is_me}>{r.place}. {r.display_name} · {r.visits}</T>)}
+      {ranking.map((r, i) => <T key={i} bold={r.is_me}>{r.place}. {r.display_name}{r.title ? `, ${r.title}` : ''} · {r.visits}</T>)}
       <Card>
         <TextInput value={name} onChangeText={setName} maxLength={30} placeholder="Twoja nazwa" accessibilityLabel="Twoja nazwa" placeholderTextColor={c.text2} style={{ color: c.text, minHeight: 44 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
