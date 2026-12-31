@@ -16,7 +16,13 @@
 - `app/admin.css` — style panelu admina
 - **Nigdy nie hardcoduj kolorów** — zawsze `var(--accent)`, `var(--bg)`, `var(--text)` itd.
 - Font UI: `var(--font-inter)` | Font monospace (liczby, metryki, timestamps): `var(--font-mono)` (JetBrains Mono)
-- Dark mode domyślny; light mode przez klasę `.light-theme` na `<html>`
+- Dark mode domyślny; light mode przez klasę `.light-theme` na `<html>`, pozostałe motywy przez `data-theme`
+
+## Jedna rodzina aplikacji
+- Motywy: `lib/themes.ts`, lista aplikacji: `lib/apps.ts`. Z obu korzysta strona i telefon, więc nowy motyw lub aplikację dodaj tam
+- Każda strona ma `AppHeader` (nazwa `Polka.Xxx`, wybór motywu, menu aplikacji) i `PolkaDotBackground`; w telefonie to samo daje `mobile/src/components/AppMenu.tsx` i `Dots`
+- Kształt przycisków i kart bierz z `--control-radius`, `--card-radius`, `--line`, `--line-style`, `--button-bg`, krój nagłówków z `--font-heading`
+- `applyStoredTheme` trafia do `<head>` jako tekst, więc nie może używać importów
 - Admin zawsze dark + `--accent: #e8003d` (nadpisane lokalnie w `.admin-shell`)
 
 ## CSS variables — kluczowe tokeny
@@ -28,6 +34,7 @@
 --glass-bg, --glass-border, --glass-blur   glass morphism
 --card-radius: 12px
 --nav-h: 52px
+--brand, --brand-dots    pasek aplikacji (biały tekst)
 --font-inter, --font-mono
 ```
 
@@ -55,7 +62,7 @@
 - Logika kalendarza jest wspólna: `lib/calendar.ts`, importowana z `mobile/` dzięki `mobile/metro.config.js`
 - Treść powiadomienia widzi system, więc nazwa wydarzenia tylko za zgodą
 
-## Polka.chat (`mobile/`)
+## Polka.Chat (`mobile/`)
 - Treść szyfruje `mobile/src/lib/chat-crypto.ts` (test: `npm test` w `mobile/`), klucze i zaufanie do nich: `chat.tsx`. Do bazy trafiają tylko szyfrogramy
 - Zmiana klucza rozmówcy zawsze wymaga zgody w aplikacji; nie przyjmuj nowego klucza po cichu
 - Wspólne wyjścia (`mobile/src/lib/outings-plan.ts`) to wiadomości czatu z ustaloną treścią. Pochodzą od innych ludzi, więc każde nowe pole sprawdzaj w `parse`

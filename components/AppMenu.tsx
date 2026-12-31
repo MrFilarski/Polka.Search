@@ -1,28 +1,15 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { APPS, type AppId } from '@/lib/apps';
+import { usePopover } from '@/lib/usePopover';
 
-const APPS = [
-  { href: '/', name: 'Search', text: 'Miejsca i wydarzenia w okolicy' },
-  { href: '/notes', name: 'Notes', text: 'Szyfrowane notatki' },
-  { href: '/calendar', name: 'Calendar', text: 'Szyfrowany kalendarz' },
-];
+const HREFS: Partial<Record<AppId, string>> = { search: '/', notes: '/notes', calendar: '/calendar' };
 const isPrivate = (path: string) => path === '/notes' || path === '/calendar';
 
 export default function AppMenu() {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, ref } = usePopover();
   const path = usePathname();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
-  }, [open]);
 
   return (
     <div className="app-menu" ref={ref}>
@@ -34,10 +21,12 @@ export default function AppMenu() {
       {open && (
         <nav className="app-menu-panel" aria-label="Aplikacje Polka">
           {APPS.map(a => {
-            const body = <><strong>Polka<span>.{a.name}</span></strong><small>{a.text}</small></>;
-            const props = { href: a.href, className: 'app-menu-item', 'aria-current': path === a.href ? 'page' as const : undefined, onClick: () => setOpen(false) };
+            const href = HREFS[a.id];
+            const body = <><strong>Polka<span>.{a.name}</span></strong><small>{a.text}{!href && ', tylko w aplikacji na telefon'}</small></>;
+            if (!href) return <div key={a.id} className="app-menu-item">{body}</div>;
+            const props = { href, className: 'app-menu-item', 'aria-current': path === href ? 'page' as const : undefined, onClick: () => setOpen(false) };
             // Między prywatnymi aplikacjami <Link> zachowuje klucz w pamięci. Wejście z zewnątrz musi wczytać stronę z CSP.
-            return isPrivate(path) && isPrivate(a.href) ? <Link key={a.href} {...props}>{body}</Link> : <a key={a.href} {...props}>{body}</a>;
+            return isPrivate(path) && isPrivate(href) ? <Link key={a.id} {...props}>{body}</Link> : <a key={a.id} {...props}>{body}</a>;
           })}
           <a className="app-menu-foot" href="/prywatnosc">Prywatność</a>
         </nav>

@@ -57,7 +57,7 @@ export default function NewOutingScreen() {
 
   if (elsewhere || !friends.length) return (
     <View style={{ padding: 16 }}><Card style={{ gap: 12 }}>
-      <T>{elsewhere ? 'Czat działa teraz na innym telefonie. Przenieś go tutaj, żeby zapraszać znajomych.' : 'Najpierw dodaj znajomych w Polka.chat. To oni dostaną zaproszenie.'}</T>
+      <T>{elsewhere ? 'Czat działa teraz na innym telefonie. Przenieś go tutaj, żeby zapraszać znajomych.' : 'Najpierw dodaj znajomych w Polka.Chat. To oni dostaną zaproszenie.'}</T>
       <Button title="Otwórz kontakty" onPress={() => router.navigate('/contacts')} />
     </Card></View>
   );

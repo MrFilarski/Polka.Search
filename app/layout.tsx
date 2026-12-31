@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { applyStoredTheme } from "@/lib/theme-dom";
+import { themesCss } from "@/lib/themes";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const inter = Inter({
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0f0f",
+  themeColor: "#e8003d",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -47,7 +49,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pl" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="pl" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themesCss() }} />
+        <script dangerouslySetInnerHTML={{ __html: `(${applyStoredTheme})()` }} />
+      </head>
       <body>
         <ServiceWorkerRegister />
         {children}

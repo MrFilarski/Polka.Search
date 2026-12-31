@@ -25,7 +25,7 @@ Lokal włącza to dobrowolnie i sam pokrywa koszt nagrody.
 Zasady: kod QR klienta jest jednorazowy i ważny 2 minuty. Punkty dopisuje tylko konto pracownika lokalu,
 nie częściej niż co `cooldown_minutes`. Saldo to suma wpisów w `points_ledger`.
 
-## Polka.chat (komunikator)
+## Polka.Chat (komunikator)
 Rozmowy 1:1 po numerze, tylko po przyjęciu zaproszenia, od 16 lat. Zgłoszenia trafiają do tabeli `chat_reports` i ktoś musi je regularnie przeglądać.
 Treść jest szyfrowana end-to-end, więc właściciel bazy jej nie odczyta. Widzi tylko, kto z kim i kiedy pisze.
 Powiadomienia: telefon co jakiś czas pyta bazę o nowości (`src/lib/chat-alerts.ts`), bez usług push.
