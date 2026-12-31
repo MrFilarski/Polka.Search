@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { getPlaceImage } from '@/lib/images';
+import { shareResult } from '@/lib/share';
 import { IconPin, IconShare, IconThumbUp, IconCalendar, IconClose } from './Icons';
 
 interface Props {
@@ -23,15 +24,6 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
       document.body.style.overflow = '';
     };
   }, [onClose]);
-
-  const handleShare = async () => {
-    const text = `${result.name} – ${result.address}`;
-    if (navigator.share) {
-      await navigator.share({ title: result.name, text, url: window.location.href }).catch(() => {});
-    } else {
-      await navigator.clipboard.writeText(text).catch(() => {});
-    }
-  };
 
   const mapSrc = result.lat && result.lon
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${result.lon - 0.008},${result.lat - 0.005},${result.lon + 0.008},${result.lat + 0.005}&layer=mapnik&marker=${result.lat},${result.lon}`
@@ -118,7 +110,7 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
             <button className={`modal-action-btn${liked ? ' liked' : ''}`} onClick={() => onLike(result.name)}>
               <IconThumbUp /> {liked ? 'Lubisz to' : 'Lubię to'}
             </button>
-            <button className="modal-action-btn" onClick={handleShare}>
+            <button className="modal-action-btn" onClick={() => shareResult(result)}>
               <IconShare /> Udostępnij
             </button>
             {result.type === 'Business' && (
