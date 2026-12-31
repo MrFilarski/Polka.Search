@@ -1,94 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 import type { SearchResult } from '@/lib/types';
+import { getPlaceImage } from '@/lib/images';
 import { IconPin, IconShare, IconThumbUp, IconCalendar, IconClose } from './Icons';
-
-// deterministic helpers ────────────────────────────────────────
-function hash(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
-export function getRating(name: string) {
-  const h = hash(name);
-  const rating = 3.4 + (h % 16) * 0.1;         // 3.4 – 5.0
-  const count  = 8 + (h % 200);                  // 8 – 207
-  return { rating: Math.round(rating * 10) / 10, count };
-}
-
-type HourRange = { open: number; close: number } | null; // null = closed all day
-
-function categoryHours(category: string, nameHash: number): HourRange {
-  const cat = category.toLowerCase();
-  const variation = nameHash % 60 - 30; // ±30 min
-  if (cat.includes('bar') || cat.includes('pub') || cat.includes('klub'))
-    return { open: 16 * 60, close: (2 + Math.floor(variation / 60 + 1)) * 60 };
-  if (cat.includes('kawiarni') || cat.includes('kafe'))
-    return { open: 7 * 60 + 30, close: 20 * 60 + (variation > 0 ? 30 : 0) };
-  if (cat.includes('restaur') || cat.includes('jedzenie') || cat.includes('fast'))
-    return { open: 11 * 60, close: 22 * 60 + (variation > 0 ? 30 : 0) };
-  if (cat.includes('sklep') || cat.includes('market') || cat.includes('super'))
-    return { open: 8 * 60, close: 21 * 60 };
-  if (cat.includes('muzeum') || cat.includes('galeri') || cat.includes('kultura'))
-    return { open: 10 * 60, close: 18 * 60 };
-  if (cat.includes('fitness') || cat.includes('gym') || cat.includes('sport'))
-    return { open: 6 * 60, close: 22 * 60 };
-  if (cat.includes('hotel') || cat.includes('hostel'))
-    return { open: 0, close: 24 * 60 }; // 24h
-  if (cat.includes('park') || cat.includes('ogród'))
-    return { open: 6 * 60, close: 21 * 60 };
-  // default office-like
-  return { open: 9 * 60, close: 18 * 60 };
-}
-
-export function getOpenStatus(name: string, category: string): { isOpen: boolean; label: string } {
-  const h = hash(name);
-  const hours = categoryHours(category, h);
-  if (!hours) return { isOpen: false, label: 'Zamknięte' };
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const close = hours.close > 24 * 60 ? hours.close - 24 * 60 : hours.close;
-  const openH = String(Math.floor(hours.open / 60)).padStart(2, '0');
-  const openM = String(hours.open % 60).padStart(2, '0');
-  const closeH = String(Math.floor(close / 60)).padStart(2, '0');
-  const closeM = String(close % 60).padStart(2, '0');
-  const label = `${openH}:${openM} – ${closeH}:${closeM}`;
-  const isOpen = hours.close > 24 * 60
-    ? mins >= hours.open || mins < close
-    : mins >= hours.open && mins < hours.close;
-  return { isOpen, label };
-}
-
-function getPhone(name: string): string {
-  const h = hash(name);
-  const prefix = ['22', '12', '61', '71', '58', '32'][(h % 6)];
-  const num = 1000000 + (h % 9000000);
-  const s = String(num);
-  return `+48 ${prefix} ${s.slice(0, 3)} ${s.slice(3, 6)} ${s.slice(6, 9)}`.slice(0, 18);
-}
-
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span className="stars" aria-label={`${rating} gwiazdek`}>
-      {[1, 2, 3, 4, 5].map(i => {
-        const filled = rating >= i ? 1 : rating >= i - 0.5 ? 0.5 : 0;
-        return (
-          <svg key={i} width="14" height="14" viewBox="0 0 24 24" style={{ display: 'inline', color: filled > 0 ? '#f59e0b' : 'var(--border)' }}>
-            <defs>
-              <linearGradient id={`sg${i}`}>
-                <stop offset={`${filled * 100}%`} stopColor="#f59e0b" />
-                <stop offset={`${filled * 100}%`} stopColor="var(--border)" />
-              </linearGradient>
-            </defs>
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-              fill={`url(#sg${i})`} stroke="none" />
-          </svg>
-        );
-      })}
-    </span>
-  );
-}
 
 interface Props {
   result: SearchResult;
@@ -98,9 +12,7 @@ interface Props {
 }
 
 export default function DetailModal({ result, onClose, onLike, liked }: Props) {
-  const { rating, count } = getRating(result.name);
-  const { isOpen, label: hoursLabel } = getOpenStatus(result.name, result.category);
-  const phone = result.type === 'Business' ? getPhone(result.name) : null;
+  const phone = result.phone;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -129,6 +41,10 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
     ? `https://www.openstreetmap.org/directions?from=&to=${result.lat},${result.lon}`
     : `https://www.openstreetmap.org/search?query=${encodeURIComponent(result.address)}`;
 
+  const reviewsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    result.address.startsWith('Brak adresu') ? `${result.name} ${result.lat},${result.lon}` : `${result.name}, ${result.address}`
+  )}`;
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel" onClick={e => e.stopPropagation()}>
@@ -136,27 +52,27 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
 
         {/* hero image */}
         <div className="modal-hero">
-          <img src={result.image ?? `https://source.unsplash.com/800x400/?${encodeURIComponent(result.category)}`}
+          <img src={result.image ?? getPlaceImage(result.name, result.category, result.tags, 800, 400)}
             alt={result.name} className="modal-hero-img" />
           <div className="modal-hero-gradient" />
+          {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
           <div className="modal-hero-text">
-            <span className={`modal-open-badge ${isOpen ? 'open' : 'closed'}`}>
-              {isOpen ? 'Otwarte' : 'Zamknięte'}
-            </span>
+            {result.isOpen !== undefined && (
+              <span className={`modal-open-badge ${result.isOpen ? 'open' : 'closed'}`}>
+                {result.isOpen ? 'Otwarte' : 'Zamknięte'}
+              </span>
+            )}
             <h2 className="modal-title">{result.name}</h2>
             <span className="modal-category">{result.category}</span>
           </div>
         </div>
 
         <div className="modal-body">
-          {/* rating row */}
-          <div className="modal-rating-row">
-            <Stars rating={rating} />
-            <span className="modal-rating-num">{rating.toFixed(1)}</span>
-            <span className="modal-rating-count">({count} opinii)</span>
-            <span className="modal-hours-sep">·</span>
-            <span className="modal-hours">{hoursLabel}</span>
-          </div>
+          {result.type === 'Business' && (
+            <div className="modal-rating-row">
+              <span className="modal-hours">{result.hoursToday ?? 'Brak danych o godzinach otwarcia'}</span>
+            </div>
+          )}
 
           {/* description */}
           <p className="modal-desc">{result.description}</p>
@@ -170,7 +86,7 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
             {result.eventDate && (
               <div className="modal-info-row">
                 <IconCalendar />
-                <span>{new Date(result.eventDate).toLocaleString('pl-PL', { dateStyle: 'full', timeStyle: 'short' })}</span>
+                <span>{new Date(result.eventDate).toLocaleString('pl-PL', result.eventDate.length > 10 ? { dateStyle: 'full', timeStyle: 'short' } : { dateStyle: 'full' })}</span>
               </div>
             )}
             {phone && (
@@ -179,6 +95,14 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/>
                 </svg>
                 <a href={`tel:${phone.replace(/\s/g, '')}`} className="modal-phone">{phone}</a>
+              </div>
+            )}
+            {result.website && (
+              <div className="modal-info-row">
+                <IconShare />
+                <a href={result.website} target="_blank" rel="noopener noreferrer" className="modal-phone">
+                  {result.type === 'Event' ? 'Szczegóły i bilety' : new URL(result.website).hostname.replace(/^www\./, '')}
+                </a>
               </div>
             )}
             <div className="modal-info-row">
@@ -197,6 +121,9 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
             <button className="modal-action-btn" onClick={handleShare}>
               <IconShare /> Udostępnij
             </button>
+            {result.type === 'Business' && (
+              <a className="modal-action-btn" href={reviewsUrl} target="_blank" rel="noopener noreferrer">Opinie w Google</a>
+            )}
             <a className="modal-action-btn" href={directionsUrl} target="_blank" rel="noopener noreferrer">
               <IconPin /> Trasa
             </a>
