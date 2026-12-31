@@ -39,6 +39,7 @@ export const getVault = () => run<Vault | undefined>('readonly', tx => tx.object
 export const putVault = (vault: Vault) => run<void>('readwrite', tx => { tx.objectStore('meta').put(vault, 'vault'); });
 export const getItems = (kind: Kind) => run<StoredItem[]>('readonly', tx => tx.objectStore(kind).getAll());
 export const putItem = (kind: Kind, item: StoredItem) => run<void>('readwrite', tx => { tx.objectStore(kind).put(item); });
+export const putItems = (kind: Kind, items: StoredItem[]) => run<void>('readwrite', tx => { for (const item of items) tx.objectStore(kind).put(item); });
 export const deleteItem = (kind: Kind, id: string) => run<void>('readwrite', tx => { tx.objectStore(kind).delete(id); });
 export const wipe = () => run<void>('readwrite', tx => { for (const s of STORES) tx.objectStore(s).clear(); });
 

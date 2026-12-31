@@ -5,7 +5,7 @@ import { changePassword } from '@/lib/vault';
 import { useVault } from './VaultProvider';
 import { MIN_PASSWORD } from './VaultGate';
 
-export default function VaultSettings({ onBack }: { onBack: () => void }) {
+export default function VaultSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
   const { vault, setVault, flushAll, reset } = useVault();
   const [old, setOld] = useState('');
   const [next, setNext] = useState('');
@@ -42,6 +42,8 @@ export default function VaultSettings({ onBack }: { onBack: () => void }) {
       <div className="notes-bar"><button className="notes-btn" onClick={onBack}>← Wróć</button></div>
       {error && <p className="auth-error" role="alert">{error}</p>}
       {message && <p className="auth-hint" role="status">{message}</p>}
+
+      {children}
 
       <section className="notes-section">
         <h2 className="auth-title">Kopia zapasowa</h2>

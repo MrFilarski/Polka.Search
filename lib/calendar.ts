@@ -3,6 +3,7 @@ export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 export interface CalendarEvent {
   id: string; title: string; date: string; endDate: string; start: string; end: string;
   place: string; note: string; repeat: Repeat; until: string;
+  interval?: number; skip?: string[]; // co ile powtórzeń i pominięte terminy; ustawia je tylko import
 }
 export type EventDraft = Omit<CalendarEvent, 'id'>;
 
@@ -20,6 +21,7 @@ export function addMonths(month: string, n: number): string {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
 }
+const monthsBetween = (from: string, to: string) => (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7));
 export const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Pełne tygodnie od poniedziałku, które obejmują miesiąc RRRR-MM
@@ -30,15 +32,16 @@ export function monthGrid(month: string): string[] {
   return Array.from({ length: Math.ceil((lead + length) / 7) * 7 }, (_, i) => addDays(first, i - lead));
 }
 
-function startsOn(e: EventDraft, day: string): boolean {
-  if (day < e.date || (e.repeat !== 'none' && e.until && day > e.until)) return false;
+export function startsOn(e: EventDraft, day: string): boolean {
+  const every = e.interval ?? 1;
+  if (e.skip?.includes(day) || day < e.date || (e.repeat !== 'none' && e.until && day > e.until)) return false;
   switch (e.repeat) {
     case 'none': return day === e.date;
-    case 'daily': return true;
-    case 'weekly': return daysBetween(e.date, day) % 7 === 0;
+    case 'daily': return daysBetween(e.date, day) % every === 0;
+    case 'weekly': return daysBetween(e.date, day) % (7 * every) === 0;
     // 31. dzień wypada tylko w miesiącach, które go mają
-    case 'monthly': return day.slice(8) === e.date.slice(8);
-    case 'yearly': return day.slice(5) === e.date.slice(5);
+    case 'monthly': return day.slice(8) === e.date.slice(8) && monthsBetween(e.date, day) % every === 0;
+    case 'yearly': return day.slice(5) === e.date.slice(5) && monthsBetween(e.date, day) % (12 * every) === 0;
   }
 }
 
