@@ -8,6 +8,7 @@
 - **Deploy:** Vercel (`mrfilarskis-projects/polka-search`)
 - **Live:** https://polka-search.vercel.app
 - **Admin:** https://polka-search.vercel.app/admin (env: `ADMIN_PASSWORD`)
+- **Własny serwer:** `deploy/` (Docker + Caddy), instrukcja w `deploy/README.md`
 - **Branch roboczy:** `develop` → PR → `main`
 
 ## Struktura stylów

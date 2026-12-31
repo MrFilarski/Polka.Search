@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
+  // Mały obraz na własny serwer (deploy/Dockerfile). Vercel tego nie potrzebuje.
+  output: process.env.STANDALONE ? 'standalone' : undefined,
   // Notatki i kalendarz nie wysyłają nic na zewnątrz: przeglądarka zablokuje połączenie, nawet gdyby kod próbował.
   // Nagłówek działa tylko przy pełnym wczytaniu strony, dlatego
   // z publicznych stron prowadzi tam zwykły <a>, nie <Link>.
