@@ -4,7 +4,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
 grant usage on schema auth,public to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;
 alter default privileges in schema public grant all on tables to anon,authenticated; alter default privileges in schema public grant execute on functions to anon,authenticated;`);
-await db.exec(fs.readFileSync(process.argv[2],'utf8'));
+for (const f of process.argv.slice(2)) await db.exec(fs.readFileSync(f,'utf8'));
 const id=n=>`00000000-0000-0000-0000-00000000000${n}`; const [C,S,X,M,M2,R,RS]=[1,2,3,4,5,6,7].map(id);
 await db.exec(`insert into auth.users values('${C}'),('${S}'),('${X}');insert into merchants(id,name) values('${M}','A'),('${M2}','B');insert into merchant_staff values('${M}','${S}');
 insert into rewards(id,merchant_id,name,cost) values('${R}','${M}','Kawa',10),('${RS}',null,'Wspolna',5);`);
@@ -30,4 +30,15 @@ await bad('row-level security',()=>as(C,`insert into points_ledger(user_id,merch
 await bad('row-level security',()=>as(C,`insert into merchant_staff values('${M}','${C}')`));
 await bad('permission denied',()=>as(X,`select balance_of('${C}','shared',null)`)); await bad('permission denied',()=>as(S,'select consume_token($1,$2)',[t,M]));
 assert.equal((await as(X,'select * from points_ledger')).length,0); assert.equal((await as(C,'select * from qr_tokens')).length,0);
-console.log(await as(C,'select * from my_balances()'),await as(C,'select * from my_badges()'),await as(C,'select * from monthly_ranking()')); console.log('ALL OK');
+console.log(await as(C,'select * from my_balances()'),await as(C,'select * from my_badges()'),await as(C,'select * from monthly_ranking()')); 
+const ci=(u,o,la=52.1741,q='select check_in($1,$2,52.1741,20.9962,$3,20.9962) r')=>as(u,q,[o,'Test',la]);
+assert.equal((await ci(X,'node/1'))[0].r,5);
+await bad('ALREADY_TODAY',()=>ci(X,'node/1')); await bad('TOO_FAR',()=>ci(X,'node/2',52.1761)); await bad('TOO_FAR',()=>ci(X,'node/2',null));
+await bad('violates check',()=>ci(X,'zly')); await bad('NOT_SIGNED_IN',()=>ci('','node/9'));
+for (const n of [2,3,4,5]) await ci(X,'way/'+n,52.1750); await bad('DAILY_LIMIT',()=>ci(X,'node/6'));
+await bad('row-level security',()=>as(X,`insert into checkins(user_id,osm_id,place_name) values('${X}','node/7','x')`));
+await db.exec('set role anon'); await bad('permission denied',()=>db.query('select my_points()')); await db.exec('reset role');
+assert.equal((await as(X,'select my_points() r'))[0].r,25); assert.equal((await as(C,'select * from checkins')).length,0);
+assert.equal((await as(X,"select progress from my_badges() where code='explorer'"))[0].progress,5);
+assert.equal((await as(X,'select * from my_balances()'))[0].balance,0); // nie do wymiany na nagrody
+console.log('ALL OK');

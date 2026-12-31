@@ -4,7 +4,7 @@ export interface Place {
   type: 'Business' | 'Event';
   name: string; description: string; category: string; address: string; distance: number;
   eventDate?: string; tags: string[]; image?: string; lat?: number; lon?: number;
-  phone?: string; website?: string; isOpen?: boolean; hoursToday?: string;
+  osmId?: string; phone?: string; website?: string; isOpen?: boolean; hoursToday?: string;
 }
 export interface Article { title: string; link: string; source: string }
 export interface Coords { lat: number; lon: number; label: string }
@@ -12,9 +12,9 @@ export interface Coords { lat: number; lon: number; label: string }
 export const DEFAULT_COORDS: Coords = { lat: 52.1741, lon: 20.9962, label: 'Mokotów, Warszawa' };
 
 export const CATEGORIES = [
-  ['Odkryj', ''], ['Jedzenie', 'jedzenie'], ['Kawiarnie', 'kawiarnia'], ['Bary', 'bar'], ['Sklepy', 'sklep'],
+  ['Odkryj', ''], ['Usługi', 'uslugi'], ['Jedzenie', 'jedzenie'], ['Kawiarnie', 'kawiarnia'], ['Bary', 'bar'], ['Sklepy', 'sklep'],
   ['Kultura', 'muzeum'], ['Eventy', 'event'], ['Fitness', 'fitness'], ['Parki', 'park'], ['Zdrowie', 'zdrowie'],
-  ['Transport', 'transport'], ['Hotele', 'hotel'], ['Usługi', 'uslugi'], ['Rozrywka', 'rozrywka'],
+  ['Transport', 'transport'], ['Hotele', 'hotel'], ['Rozrywka', 'rozrywka'],
 ] as const;
 
 async function getJson(url: string, headers?: Record<string, string>) {

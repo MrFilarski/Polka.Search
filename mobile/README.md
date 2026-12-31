@@ -9,9 +9,12 @@ npm run test:db       # test punktów w lokalnej bazie, bez Supabase
 ```
 
 ## Punkty (Supabase)
-1. Utwórz projekt w Supabase i uruchom `supabase/migrations/0001_points.sql` w SQL Editor.
+1. Utwórz projekt w Supabase i uruchom w SQL Editor po kolei `0001_points.sql` i `0002_checkins.sql` z `supabase/migrations/`.
 2. Skopiuj `.env.example` do `.env` i wpisz URL oraz klucz publiczny (anon / publishable).
-3. Lokal, nagrody i pracowników dodaje na razie właściciel w tabelach `merchants`, `rewards`, `merchant_staff`.
+3. Później, gdy dołączą lokale: lokal, nagrody i pracowników dodaje na razie właściciel w tabelach `merchants`, `rewards`, `merchant_staff`.
+
+Teraz: „Jestem tutaj” daje 5 punktów, gdy telefon jest do 150 m od miejsca (raz dziennie na miejsce, do 5 miejsc dziennie).
+Tych punktów nie można wymieniać na nagrody, bo GPS da się oszukać. Kod QR pokaże się po dodaniu pierwszego lokalu.
 
 Nagrody za punkty wspólne (`rewards.merchant_id = null`) wydają tylko lokale z `merchants.accepts_shared = true`.
 Lokal włącza to dobrowolnie i sam pokrywa koszt nagrody.

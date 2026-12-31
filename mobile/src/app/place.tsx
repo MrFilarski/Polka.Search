@@ -1,4 +1,5 @@
 import { Redirect } from 'expo-router';
+import CheckIn from '@/components/CheckIn';
 import { Image, Linking, Platform, ScrollView, Share, View } from 'react-native';
 import { Button, T } from '@/components/ui';
 import { usePlaces } from '@/lib/favorites';
@@ -27,6 +28,7 @@ export default function PlaceScreen() {
       <T>{p.address}</T>
       {p.description !== p.category && <T muted>{p.description}</T>}
       <View style={{ gap: 10 }}>
+        <CheckIn place={p} />
         {p.lat !== undefined && p.lon !== undefined && <Button title="Pokaż na mapie i wyznacz trasę" onPress={() => Linking.openURL(map)} />}
         {p.phone && <Button secondary title={`Zadzwoń: ${p.phone}`} onPress={() => Linking.openURL(`tel:${p.phone!.replace(/[^\d+]/g, '')}`)} />}
         {p.website && <Button secondary title={p.type === 'Event' ? 'Szczegóły i bilety' : 'Strona internetowa'} onPress={() => Linking.openURL(p.website!)} />}

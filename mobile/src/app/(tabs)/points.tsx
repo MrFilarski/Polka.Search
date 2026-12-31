@@ -31,6 +31,8 @@ function Wallet({ session }: { session: Session }) {
   const [balances, setBalances] = useState<Balance[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
   const [ranking, setRanking] = useState<Rank[]>([]);
+  const [points, setPoints] = useState(0);
+  const [hasPartners, setHasPartners] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [name, setName] = useState('');
   const [visible, setVisible] = useState(false);
@@ -38,11 +40,12 @@ function Wallet({ session }: { session: Session }) {
 
   const refresh = useCallback(async () => {
     try {
-      const [b, g, r, staff] = await Promise.all([
-        rpc<Balance[]>('my_balances'), rpc<Badge[]>('my_badges'), rpc<Rank[]>('monthly_ranking'),
+      const [mine, b, g, r, staff, partners] = await Promise.all([
+        rpc<number>('my_points'), rpc<Balance[]>('my_balances'), rpc<Badge[]>('my_badges'), rpc<Rank[]>('monthly_ranking'),
         supabase!.from('merchant_staff').select('merchant_id').limit(1),
+        supabase!.from('merchants').select('id').limit(1),
       ]);
-      setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
+      setPoints(mine); setHasPartners(!!partners.data?.length); setBalances(b); setBadges(g); setRanking(r); setIsStaff(!!staff.data?.length);
     } catch (e) { setMessage(errorText(e)); }
   }, []);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -82,6 +85,15 @@ function Wallet({ session }: { session: Session }) {
   const shared = balances.find(b => b.wallet === 'shared')?.balance ?? 0;
   return (
     <>
+      <Card>
+        <T muted size={13}>Twoje punkty</T>
+        <T bold size={40}>{points}</T>
+        <T muted>Wejdź w miejsce na liście Odkryj i dotknij „Jestem tutaj”. Dostaniesz 5 punktów, do 5 miejsc dziennie.</T>
+      </Card>
+      {message && <T>{message}</T>}
+
+      {/* Kod QR i nagrody pojawią się same, gdy dołączy pierwszy lokal */}
+      {hasPartners && <>
       <Card style={{ alignItems: 'center', gap: 12 }}>
         {qr ? (
           <>
@@ -91,12 +103,11 @@ function Wallet({ session }: { session: Session }) {
           </>
         ) : <Button title="Pokaż mój kod QR" onPress={showQr} />}
       </Card>
-      {message && <T>{message}</T>}
-
       <Card><T muted size={13}>Punkty wspólne</T><T bold size={32}>{shared}</T></Card>
       {balances.filter(b => b.wallet === 'local').map(b => (
         <Card key={b.merchant_id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T>{b.merchant_name}</T><T bold>{b.balance} pkt</T></Card>
       ))}
+      </>}
 
       <T bold size={17}>Odznaki</T>
       {badges.map(b => (

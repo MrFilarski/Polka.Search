@@ -31,6 +31,10 @@ export async function rpc<T>(name: string, args?: Record<string, unknown>): Prom
 }
 
 const MESSAGES: Record<string, string> = {
+  TOO_FAR: 'Jesteś za daleko. Podejdź bliżej i spróbuj ponownie.',
+  ALREADY_TODAY: 'Masz już dziś punkty za to miejsce. Wróć jutro.',
+  DAILY_LIMIT: 'Dzisiejszy limit 5 miejsc wykorzystany. Wróć jutro.',
+  NOT_SIGNED_IN: 'Zaloguj się, żeby zbierać punkty.',
   QR_INVALID: 'Kod wygasł albo został już użyty. Poproś klienta o nowy.',
   TOO_SOON: 'Ta osoba dostała już punkty za tę wizytę.',
   NOT_ENOUGH_POINTS: 'Za mało punktów na tę nagrodę.',
