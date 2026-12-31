@@ -9,7 +9,7 @@ npm run test:db       # test punktów w lokalnej bazie, bez Supabase
 ```
 
 ## Punkty (Supabase)
-1. Utwórz projekt w Supabase i uruchom w SQL Editor po kolei `0001_points.sql`, `0002_checkins.sql` i `0003_delete_account.sql` z `supabase/migrations/`.
+1. Utwórz projekt w Supabase i uruchom w SQL Editor po kolei `0001_points.sql`, `0002_checkins.sql`, `0003_delete_account.sql` i `0004_inbox.sql` z `supabase/migrations/`.
 2. Skopiuj `.env.example` do `.env` i wpisz URL oraz klucz publiczny (anon / publishable).
 3. Później, gdy dołączą lokale: lokal, nagrody i pracowników dodaje na razie właściciel w tabelach `merchants`, `rewards`, `merchant_staff`.
 
@@ -21,6 +21,13 @@ Lokal włącza to dobrowolnie i sam pokrywa koszt nagrody.
 
 Zasady: kod QR klienta jest jednorazowy i ważny 2 minuty. Punkty dopisuje tylko konto pracownika lokalu,
 nie częściej niż co `cooldown_minutes`. Saldo to suma wpisów w `points_ledger`.
+
+## Skrzynka odbiorcza
+Nowe konto dostaje wiadomość powitalną. Wiadomość do wszystkich wysyłasz w SQL Editor:
+```sql
+select public.send_to_all('Temat', 'Treść wiadomości');
+```
+To wiadomości w aplikacji, a nie e-mail.
 
 ## APK na Androida
 ```bash

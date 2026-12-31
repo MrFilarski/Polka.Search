@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 import { Button, T } from './ui';
 
-export default function SignIn() {
+export default function SignIn({ title = 'Zaloguj się, żeby zbierać punkty' }: { title?: string }) {
   const c = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +26,7 @@ export default function SignIn() {
   const invalid = busy || !email.includes('@') || password.length < 8;
   return (
     <View style={{ gap: 12 }}>
-      <T bold size={20}>Zaloguj się, żeby zbierać punkty</T>
+      <T bold size={20}>{title}</T>
       <TextInput style={input} value={email} onChangeText={setEmail} placeholder="E-mail" accessibilityLabel="E-mail" placeholderTextColor={c.text2} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
       <TextInput style={input} value={password} onChangeText={setPassword} placeholder="Hasło (min. 8 znaków)" accessibilityLabel="Hasło" placeholderTextColor={c.text2} secureTextEntry autoComplete="password" />
       {message && <T>{message}</T>}

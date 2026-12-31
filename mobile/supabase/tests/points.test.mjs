@@ -41,6 +41,13 @@ await db.exec('set role anon'); await bad('permission denied',()=>db.query('sele
 assert.equal((await as(X,'select my_points() r'))[0].r,25); assert.equal((await as(C,'select * from checkins')).length,0);
 assert.equal((await as(X,"select progress from my_badges() where code='explorer'"))[0].progress,5);
 assert.equal((await as(X,'select * from my_balances()'))[0].balance,0); // nie do wymiany na nagrody
+assert.equal((await as(C,'select * from messages')).length,1); // tylko własna wiadomość powitalna
+assert.equal((await db.query("select send_to_all('T','B') n")).rows[0].n,3);
+await as(C,'update messages set read_at=now()'); assert.equal((await db.query('select * from messages where read_at is not null')).rows.length,2);
+await bad('permission denied',()=>as(C,"update messages set body='x'"));
+await bad('permission denied',()=>as(C,`insert into messages(user_id,subject,body) values('${S}','a','b')`));
+await bad('permission denied',()=>as(C,"select send_to_all('a','b')"));
+await as(C,'delete from messages'); assert.equal((await db.query('select * from messages')).rows.length,4);
 await bad('NOT_SIGNED_IN',()=>as('','select delete_my_account()'));
 await as(X,'select delete_my_account()');
 assert.equal((await db.query('select * from checkins where user_id=$1',[X])).rows.length,0);
