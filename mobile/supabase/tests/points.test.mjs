@@ -47,6 +47,27 @@ await bad('permission denied',()=>as(X,"update profiles set title='Król'")); aw
 await as(X,"select set_title('explorer')"); assert.equal((await as(C,'select * from monthly_ranking()')).find(r=>r.display_name==='Ola').title,'Odkrywca');
 await as(X,'select set_title(null)'); assert.equal((await as(X,'select title from profiles'))[0].title,null);
 assert.equal((await as(X,'select * from my_balances()'))[0].balance,0); // nie do wymiany na nagrody
+// Polka.chat
+const q=async(u,f,...p)=>as(u,`select * from ${f}(${p.map((_,i)=>'$'+(i+1)).join(',')})`,p);
+await bad('TOO_YOUNG',()=>q(C,'chat_join',false)); await bad('NO_PROFILE',()=>q(S,'chat_join',true)); await bad('CHAT_NOT_JOINED',()=>q(X,'chat_list'));
+await as(S,`insert into profiles(user_id,display_name) values('${S}','Jan')`);
+const [nC,nX,nS]=[(await q(C,'chat_join',true))[0].chat_join,(await q(X,'chat_join',true))[0].chat_join,(await q(S,'chat_join',true))[0].chat_join];
+assert.equal((await q(C,'chat_join',true))[0].chat_join,nC); // numer jest stały
+await bad('OWN_NUMBER',()=>q(C,'chat_invite',nC)); await q(C,'chat_invite',99); await q(C,'chat_invite',nX);
+await bad('NOT_A_CONTACT',()=>q(C,'chat_send',nX,'hej')); assert.equal((await q(C,'chat_list')).length,0);
+let inv=(await q(X,'chat_list'))[0]; assert(inv.incoming&&inv.status==='offline');
+await q(C,'chat_respond',nX,true); assert((await q(X,'chat_list'))[0].incoming); // zapraszający nie przyjmie za kogoś
+await q(X,'chat_respond',nC,true); await q(C,'chat_send',nX,' hej '); await bad('violates check',()=>q(C,'chat_send',nX,'   '));
+assert.equal((await q(X,'chat_list'))[0].unread,1); assert.equal((await q(X,'chat_thread',nC))[0].body,'hej'); assert.equal((await q(X,'chat_list'))[0].unread,0);
+await bad('NOT_A_CONTACT',()=>q(S,'chat_thread',nC)); assert.equal((await as(S,'select * from chat_messages')).length,0);
+await bad('permission denied',()=>as(S,`insert into chat_messages(sender,recipient,body) values('${C}','${X}','podszycie')`));
+await bad('permission denied',()=>as(S,'select * from chat_users')); await bad('permission denied',()=>as(S,'select * from chat_reports')); await bad('permission denied',()=>as(S,'select chat_friend($1)',[nC]));
+await q(X,'chat_set_status','invisible','cicho'); assert.equal((await q(C,'chat_list'))[0].status,'offline');
+for(let i=0;i<19;i++) await q(C,'chat_send',nX,'m'+i); await bad('TOO_FAST',()=>q(C,'chat_send',nX,'x'));
+await bad('NOT_A_CONTACT',()=>q(S,'chat_block',nC,'spam')); await q(X,'chat_block',nC,'spam');
+assert.equal((await db.query('select jsonb_array_length(last_messages) n from chat_reports')).rows[0].n,20);
+await bad('NOT_A_CONTACT',()=>q(C,'chat_send',nX,'hej')); await q(C,'chat_invite',nX); assert.equal((await q(X,'chat_list')).length,0);
+await q(X,'chat_unblock',nC); await q(C,'chat_invite',nX); await q(X,'chat_invite',nC); assert.equal((await q(X,'chat_list'))[0].incoming,false); // wzajemne = przyjęte
 assert.equal((await as(C,'select * from messages')).length,1); // tylko własna wiadomość powitalna
 assert.equal((await db.query("select send_to_all('T','B') n")).rows[0].n,3);
 await as(C,'update messages set read_at=now()'); assert.equal((await db.query('select * from messages where read_at is not null')).rows.length,2);
