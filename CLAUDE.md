@@ -57,6 +57,7 @@
 ## Polka.chat (`mobile/`)
 - Treść szyfruje `mobile/src/lib/chat-crypto.ts` (test: `npm test` w `mobile/`), klucze i zaufanie do nich: `chat.tsx`. Do bazy trafiają tylko szyfrogramy
 - Zmiana klucza rozmówcy zawsze wymaga zgody w aplikacji; nie przyjmuj nowego klucza po cichu
+- Wspólne wyjścia (`mobile/src/lib/outings-plan.ts`) to wiadomości czatu z ustaloną treścią. Pochodzą od innych ludzi, więc każde nowe pole sprawdzaj w `parse`
 
 ## Prywatność
 - `/prywatnosc` opisuje, dokąd trafiają dane. Nowe połączenie z zewnętrznym serwisem = zmiana na tej stronie

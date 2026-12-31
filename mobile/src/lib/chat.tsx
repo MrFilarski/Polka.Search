@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { encrypt, fromBase64, identityFrom, open, safetyCode, toBase64, type Identity, type Opened, type Sealed } from './chat-crypto';
+import { describe } from './outings-plan';
 import { rpc, supabase, useSession } from './supabase';
 
 export type Status = 'available' | 'away' | 'invisible';
@@ -22,7 +23,8 @@ interface Chat {
   activate: () => Promise<void>;
   trust: (contact: Contact) => Promise<void>;
   send: (contact: Contact, message: string) => Promise<void>;
-  read: (contact: Contact, line: Sealed) => Opened;
+  read: (contact: { number: number }, line: Sealed) => Opened;
+  contactByKey: (key: string) => number | null;
   codeWith: (contact: Contact) => string | null;
 }
 const Ctx = createContext<Chat | null>(null);
@@ -114,8 +116,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const contacts = rows.map(({ last_mine, last_body, last_sender_key, last_recipient_key, ...k }): Contact => {
     const last = last_body ? read(k, { mine: !!last_mine, body: last_body, sender_key: last_sender_key!, recipient_key: last_recipient_key! }) : null;
-    return { ...k, last: last && ('text' in last ? last.text : PROBLEMS[last.problem]), keyChanged: !!k.public_key && pins[k.number]?.at(-1) !== k.public_key };
+    return { ...k, last: last && ('text' in last ? describe(last.text) : PROBLEMS[last.problem]), keyChanged: !!k.public_key && pins[k.number]?.at(-1) !== k.public_key };
   });
+
+  const contactByKey = useCallback((key: string) => rows.find(k => !k.incoming && pins[k.number]?.includes(key))?.number ?? null, [rows, pins]);
 
   const trust = async (contact: Contact) => {
     const key = contact.public_key!;
@@ -137,7 +141,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const codeWith = (contact: Contact) => (identity && contact.public_key ? safetyCode(identity.publicKey, contact.public_key) : null);
 
   const unread = contacts.reduce((n, k) => n + k.unread + (k.incoming ? 1 : 0), 0);
-  return <Ctx.Provider value={{ me, contacts, failed, unread, tick, elsewhere, refresh, activate, trust, send, read, codeWith }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ me, contacts, failed, unread, tick, elsewhere, refresh, activate, trust, send, read, contactByKey, codeWith }}>{children}</Ctx.Provider>;
 }
 export function useChat() {
   const c = useContext(Ctx);

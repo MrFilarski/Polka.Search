@@ -7,6 +7,7 @@ import { Backdrop } from '@/components/ui';
 import { PlacesProvider } from '@/lib/favorites';
 import { ChatProvider } from '@/lib/chat';
 import { InboxProvider } from '@/lib/inbox';
+import { OutingsProvider } from '@/lib/outings';
 import { PrivateProvider } from '@/lib/private';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 
@@ -19,7 +20,7 @@ function Screens() {
   const tapped = useLastNotificationResponse();
   useEffect(() => { if (tapped?.notification.request.content.data?.screen === 'calendar') router.push('/calendar'); }, [tapped]);
   return (
-    <AreaProvider><PlacesProvider><InboxProvider><ChatProvider><PrivateProvider>
+    <AreaProvider><PlacesProvider><InboxProvider><ChatProvider><OutingsProvider><PrivateProvider>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <Stack screenLayout={({ children }) => <Backdrop>{children}</Backdrop>} screenOptions={{ headerStyle: { backgroundColor: c.brand }, headerTintColor: '#ffffff', headerTitleStyle: { fontFamily: c.font }, contentStyle: { backgroundColor: c.bg }, headerBackTitle: 'Wróć' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -35,8 +36,10 @@ function Screens() {
         <Stack.Screen name="calendar" options={{ title: 'Polka.Calendar' }} />
         <Stack.Screen name="event" options={{ title: 'Wydarzenie' }} />
         <Stack.Screen name="private" options={{ title: 'Kopia i ustawienia' }} />
+        <Stack.Screen name="outing" options={{ title: 'Wspólne wyjście' }} />
+        <Stack.Screen name="outing-new" options={{ title: 'Zaplanuj wyjście' }} />
         <Stack.Screen name="scan" options={{ title: 'Panel lokalu' }} />
       </Stack>
-    </PrivateProvider></ChatProvider></InboxProvider></PlacesProvider></AreaProvider>
+    </PrivateProvider></OutingsProvider></ChatProvider></InboxProvider></PlacesProvider></AreaProvider>
   );
 }

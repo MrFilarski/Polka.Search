@@ -3,12 +3,15 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, Switch, TextInput, View } from 'react-native';
 import Dots from '@/components/Dots';
+import { showDay } from '@/components/MonthGrid';
 import SignIn from '@/components/SignIn';
 import { Button, Card, Heading, T, useInputStyle } from '@/components/ui';
 import { useChat, type Contact, type Me, type Status } from '@/lib/chat';
 import { useInbox } from '@/lib/inbox';
+import { useOutings } from '@/lib/outings';
 import { errorText, rpc, supabase } from '@/lib/supabase';
 import { useTheme, type Theme } from '@/lib/theme';
+import { localDay } from '../../../../lib/calendar.ts';
 
 const STATUSES: [Status, string][] = [['available', 'Dostępny'], ['away', 'Zaraz wracam'], ['invisible', 'Niewidoczny']];
 const LABEL = { available: 'dostępny', away: 'zaraz wraca', offline: 'niedostępny' };
@@ -72,6 +75,9 @@ function Contacts({ me }: { me: Me }) {
   const c = useTheme();
   const input = useInputStyle();
   const { contacts, elsewhere, activate, refresh } = useChat();
+  const { outings } = useOutings();
+  const today = localDay(new Date());
+  const current = outings.filter(o => (o.final ? [o.final] : o.options).some(x => x.date >= today));
   const [description, setDescription] = useState(me.description);
   const [number, setNumber] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -125,6 +131,22 @@ function Contacts({ me }: { me: Me }) {
           </View>
         </Card>
       ))}
+
+      {friends.length > 0 && !elsewhere && (
+        <>
+          <Heading size={18}>Wspólne wyjścia</Heading>
+          {current.map(o => (
+            <Pressable key={o.key} accessibilityRole="button" onPress={() => router.push({ pathname: '/outing', params: { key: o.key } })}>
+              <Card>
+                <T bold>{o.title}</T>
+                <T muted size={13}>{o.final ? `Ustalone: ${o.final.name}, ${showDay(o.final.date, { day: 'numeric', month: 'long' })}${o.final.start ? `, ${o.final.start}` : ''}`
+                  : o.organizer === null ? `Odpowiedzi: ${o.guests.filter(g => g.yes).length} z ${o.guests.length}` : o.myVote ? 'Czeka na wybór terminu' : 'Czeka na Twój głos'}</T>
+              </Card>
+            </Pressable>
+          ))}
+          <Button title="Zaplanuj wyjście" onPress={() => router.push('/outing-new')} />
+        </>
+      )}
 
       <Heading size={18}>Kontakty</Heading>
       {friends.length === 0 && <T muted>Lista jest pusta. Dodaj kogoś po numerze.</T>}

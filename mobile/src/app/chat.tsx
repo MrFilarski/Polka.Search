@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Pressable, Te
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, T, useInputStyle } from '@/components/ui';
 import { PROBLEMS, useChat, type Line } from '@/lib/chat';
+import { describe, outingKey, parse } from '@/lib/outings-plan';
 import { errorText, rpc } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 
@@ -43,7 +44,7 @@ export default function ChatScreen() {
   };
   const evidence = () => (lines ?? []).slice(0, 30).reverse().map(l => {
     const o = read(contact, l);
-    return { from_reported: !l.mine, body: 'text' in o ? o.text : PROBLEMS[o.problem], at: l.created_at };
+    return { from_reported: !l.mine, body: 'text' in o ? describe(o.text) : PROBLEMS[o.problem], at: l.created_at };
   });
   const showCode = () => Alert.alert('Kod bezpieczeństwa', `${codeWith(contact)}\n\nPorównaj go z kodem na telefonie tej osoby, najlepiej na żywo lub przez telefon. Jeśli są takie same, nikt nie podsłuchuje rozmowy.`);
   const attempt = async (work: () => Promise<void>) => { setMessage(null); try { await work(); } catch (e) { setMessage(errorText(e)); } };
@@ -79,9 +80,11 @@ export default function ChatScreen() {
       <FlatList inverted style={{ flex: 1 }} data={lines ?? []} keyExtractor={l => String(l.id)} contentContainerStyle={{ padding: 14, gap: 8 }}
         renderItem={({ item: l }) => {
           const o = read(contact, l);
+          const outing = 'text' in o ? parse(o.text) : null;
           return (
           <View style={{ alignSelf: l.mine ? 'flex-end' : 'flex-start', maxWidth: '82%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: Math.min(c.radius, 22), backgroundColor: l.mine ? c.brand : c.card, borderWidth: l.mine ? 0 : Math.max(1, c.line), borderColor: c.border }}>
-            <T selectable size={16} style={{ color: l.mine ? '#ffffff' : c.text, fontStyle: 'text' in o ? 'normal' : 'italic' }}>{'text' in o ? o.text : PROBLEMS[o.problem]}</T>
+            <T selectable size={16} style={{ color: l.mine ? '#ffffff' : c.text, fontStyle: 'text' in o ? 'normal' : 'italic' }}>{'text' in o ? describe(o.text) : PROBLEMS[o.problem]}</T>
+            {outing && <Button secondary title={outing.t === 'plan' && !l.mine ? 'Zobacz i zagłosuj' : 'Zobacz wyjście'} onPress={() => router.push({ pathname: '/outing', params: { key: outingKey({ mine: l.mine, contact: number, message: outing }) } })} />}
             <T size={11} style={{ color: l.mine ? '#ffffff' : c.text2, alignSelf: 'flex-end' }}>{new Date(l.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</T>
           </View>
           );

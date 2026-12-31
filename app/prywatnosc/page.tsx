@@ -43,6 +43,7 @@ export default function Page() {
       <section className="notes-section">
         <h2>Polka.chat</h2>
         <p>Treść rozmów jest szyfrowana end-to-end i czytają ją tylko telefony rozmówców. Klucz jest zapisany na telefonie, więc po jego utracie starych wiadomości nie da się odzyskać.</p>
+        <p>Wspólne wyjścia działają tak samo: propozycje i głosy to zaszyfrowane wiadomości. Głos widzi tylko osoba, która zaprasza.</p>
         <p>Widzimy natomiast, kto z kim i kiedy pisze, jak długie są wiadomości oraz Twój numer, status i opis. Gdy ktoś zgłosi rozmowę, jego telefon wysyła nam jej ostatnie wiadomości w czytelnej postaci.</p>
       </section>
 
