@@ -9,7 +9,7 @@ npm run test:db       # test punktów w lokalnej bazie, bez Supabase
 ```
 
 ## Punkty (Supabase)
-1. Utwórz projekt w Supabase i uruchom w SQL Editor po kolei `0001_points.sql`, `0002_checkins.sql`, `0003_delete_account.sql`, `0004_inbox.sql`, `0005_titles.sql`, `0006_chat.sql`, `0007_account.sql`, `0008_feedback.sql`, `0009_chat_encryption.sql` i `0010_chat_waiting.sql` z `supabase/migrations/`.
+1. Utwórz projekt w Supabase i uruchom w SQL Editor po kolei `0001_points.sql`, `0002_checkins.sql`, `0003_delete_account.sql`, `0004_inbox.sql`, `0005_titles.sql`, `0006_chat.sql`, `0007_account.sql`, `0008_feedback.sql`, `0009_chat_encryption.sql`, `0010_chat_waiting.sql` i `0011_report_retention.sql` z `supabase/migrations/`.
 2. Skopiuj `.env.example` do `.env` i wpisz URL oraz klucz publiczny (anon / publishable).
 3. Te same dane wpisz na stronie jako `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_KEY` (Vercel → Settings → Environment Variables), a potem opublikuj ją ponownie. Konto jest wspólne dla strony i aplikacji.
 4. Logowanie działa kodem z e-maila. W Authentication → Email Templates zmień treść szablonów **Confirm sign up** i **Magic link or OTP** na `Twój kod do Polki: {{ .Token }}` i usuń z nich link.

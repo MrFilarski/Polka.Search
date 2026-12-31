@@ -89,7 +89,7 @@ export default function ChatScreen() {
           </View>
           );
         }} />
-      {!lines && !message && <ActivityIndicator color={c.text} />}
+      {!lines && !message && <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
       {lines?.length === 0 && <T muted style={{ padding: 14, textAlign: 'center' }}>Napisz pierwszą wiadomość.</T>}
       {message && <T style={{ padding: 14 }}>{message}</T>}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, paddingBottom: 12 + bottom, backgroundColor: c.card }}>

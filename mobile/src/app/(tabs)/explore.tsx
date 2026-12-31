@@ -79,7 +79,7 @@ export default function Explore() {
         </View>
       }
       ListEmptyComponent={
-        loading ? <ActivityIndicator style={{ marginTop: 40 }} color={c.text} />
+        loading ? <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} color={c.text} />
           : failed ? <View style={{ gap: 12, marginTop: 24 }}><T>Nie udało się pobrać miejsc.</T><Button title="Spróbuj ponownie" onPress={load} /></View>
           : <T muted style={{ marginTop: 24 }}>{openOnly ? 'Żadne miejsce z podanymi godzinami nie jest teraz otwarte.' : 'Brak wyników. Zwiększ promień albo zmień kategorię.'}</T>
       }

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { loadAccount, saveName, saveSettings, supabase } from '@/lib/account';
+import { useDialog } from '@/lib/useDialog';
 import { IconClose } from './Icons';
 
 export const DOT_COLORS = [
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function AuthModal({ onClose, onProfileSaved }: Props) {
+  const dialog = useDialog<HTMLDivElement>(onClose);
   const [step, setStep] = useState<'email' | 'code' | 'profile'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -64,7 +66,7 @@ export default function AuthModal({ onClose, onProfileSaved }: Props) {
 
   return (
     <div className="feedback-backdrop" onClick={onClose}>
-      <div className="feedback-modal auth-modal" role="dialog" aria-label="Konto Polka" onClick={e => e.stopPropagation()}>
+      <div {...dialog} className="feedback-modal auth-modal" aria-label="Konto Polka" onClick={e => e.stopPropagation()}>
         <button className="feedback-close" aria-label="Zamknij" onClick={onClose}><IconClose /></button>
         <h3 className="auth-title">Konto Polka</h3>
 

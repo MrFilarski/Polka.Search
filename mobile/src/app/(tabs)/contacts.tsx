@@ -27,7 +27,7 @@ export default function ContactsScreen() {
   if (!supabase) return <T muted style={{ padding: 16 }}>Polka.chat pojawi się wkrótce.</T>;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      {!ready ? <ActivityIndicator color={c.text} /> : !signedIn ? <SignIn title="Zaloguj się, żeby rozmawiać" /> : (
+      {!ready ? <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} /> : !signedIn ? <SignIn title="Zaloguj się, żeby rozmawiać" /> : (
         <>
           <Pressable accessibilityRole="button" onPress={() => router.push('/inbox')}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -38,7 +38,7 @@ export default function ContactsScreen() {
           </Pressable>
           {me ? <Contacts me={me} /> : me === null ? <Join /> : failed
             ? <><T>Nie udało się połączyć z Polka.chat.</T><Button title="Spróbuj ponownie" onPress={refresh} /></>
-            : <ActivityIndicator color={c.text} />}
+            : <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
         </>
       )}
     </ScrollView>

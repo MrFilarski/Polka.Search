@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   // Nagłówek działa tylko przy pełnym wczytaniu strony, dlatego
   // z publicznych stron prowadzi tam zwykły <a>, nie <Link>.
   headers: async () => [{
+    source: '/:path*',
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), geolocation=(self)' },
+    ],
+  }, {
     source: '/:app(notes|calendar)',
     headers: [
       { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` },

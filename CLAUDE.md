@@ -3,7 +3,7 @@
 # Polka.Search — projekt
 
 ## Stack
-- **Next.js 16.2.9** App Router, TypeScript strict, Tailwind CSS v4
+- **Next.js 16.5.3** App Router, TypeScript strict, Tailwind CSS v4
 - **Port lokalny:** 3000
 - **Deploy:** Vercel (`mrfilarskis-projects/polka-search`)
 - **Live:** https://polka-search.vercel.app
@@ -63,6 +63,10 @@
 ## Prywatność
 - `/prywatnosc` opisuje, dokąd trafiają dane. Nowe połączenie z zewnętrznym serwisem = zmiana na tej stronie
 - Położenie z GPS zaokrąglaj do 3 miejsc, pogoda dostaje 2
+
+## Dostępność (WCAG 2.1 AA)
+- Karta z `onClick` musi mieć w środku prawdziwy przycisk (`.card-open`), a przycisk z samą ikoną `aria-label`
+- Okna modalne przez `lib/useDialog.ts` (fokus, Escape, powrót)
 
 ## Częste pułapki
 - **`.next` cache** — po zmianie CSS czasem trzeba `rm -rf .next` i restart serwera; stary chunk CSS jest serwowany mimo zmian w pliku

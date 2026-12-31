@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { accountsEnabled, sendFeedback } from '@/lib/account';
+import { useDialog } from '@/lib/useDialog';
 import { IconClose } from './Icons';
 
 const CATEGORIES = [
@@ -14,6 +15,7 @@ const CATEGORIES = [
 interface Props { onClose: () => void; }
 
 export default function FeedbackModal({ onClose }: Props) {
+  const dialog = useDialog<HTMLDivElement>(onClose);
   const [category, setCategory] = useState('');
   const [text, setText] = useState('');
   const [error, setError] = useState('');
@@ -31,8 +33,8 @@ export default function FeedbackModal({ onClose }: Props) {
 
   return (
     <div className="feedback-backdrop" onClick={onClose}>
-      <div className="feedback-modal" onClick={e => e.stopPropagation()}>
-        <button className="feedback-close" onClick={onClose}><IconClose /></button>
+      <div {...dialog} aria-label="Opinia o aplikacji" className="feedback-modal" onClick={e => e.stopPropagation()}>
+        <button className="feedback-close" aria-label="Zamknij" onClick={onClose}><IconClose /></button>
 
         {!accountsEnabled ? (
           <div className="feedback-thanks">
@@ -53,10 +55,11 @@ export default function FeedbackModal({ onClose }: Props) {
           <form onSubmit={handleSubmit}>
             <h3 className="feedback-title">Pomóż nam udoskonalić aplikację!</h3>
 
-            <label className="feedback-label">
+            <label className="feedback-label" htmlFor="feedback-category">
               Kategoria opinii <span style={{color:'var(--accent)'}}>*</span>
             </label>
             <select
+              id="feedback-category"
               className="feedback-select"
               value={category}
               onChange={e => setCategory(e.target.value)}
@@ -66,10 +69,11 @@ export default function FeedbackModal({ onClose }: Props) {
               {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
 
-            <label className="feedback-label">
+            <label className="feedback-label" htmlFor="feedback-text">
               Twoja opinia <span style={{color:'var(--accent)'}}>*</span>
             </label>
             <textarea
+              id="feedback-text"
               className="feedback-textarea"
               value={text}
               onChange={e => setText(e.target.value)}

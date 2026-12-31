@@ -85,7 +85,7 @@ export default function Today() {
         </View>
         {notice && <T>{notice}</T>}
         {failed && <View style={{ gap: 12 }}><T>Nie udało się pobrać informacji.</T><Button title="Spróbuj ponownie" onPress={load} /></View>}
-        {!board && !failed && <ActivityIndicator color={c.text} />}
+        {!board && !failed && <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />}
         {savedAt !== null && <T muted>Brak połączenia. Pokazuję informacje z {new Date(savedAt).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</T>}
         {empty && <T muted>Nie mamy teraz nic nowego z tej okolicy.</T>}
 

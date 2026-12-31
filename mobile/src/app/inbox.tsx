@@ -13,7 +13,7 @@ export default function InboxScreen() {
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   if (!supabase) return <T muted style={{ padding: 16 }}>Skrzynka pojawi się wkrótce.</T>;
-  if (!ready) return <ActivityIndicator style={{ marginTop: 40 }} color={c.text} />;
+  if (!ready) return <ActivityIndicator accessibilityLabel="Wczytuję" style={{ marginTop: 40 }} color={c.text} />;
   if (!signedIn) return <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled"><SignIn title="Zaloguj się, żeby otworzyć skrzynkę" /></ScrollView>;
 
   return (
@@ -37,6 +37,6 @@ export default function InboxScreen() {
       )}
       ListEmptyComponent={failed
         ? <View style={{ gap: 12 }}><T>Nie udało się pobrać wiadomości.</T><Button title="Spróbuj ponownie" onPress={refresh} /></View>
-        : messages ? <T muted>Nie masz żadnych wiadomości.</T> : <ActivityIndicator color={c.text} />} />
+        : messages ? <T muted>Nie masz żadnych wiadomości.</T> : <ActivityIndicator accessibilityLabel="Wczytuję" color={c.text} />} />
   );
 }

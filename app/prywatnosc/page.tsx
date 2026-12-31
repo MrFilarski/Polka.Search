@@ -45,7 +45,8 @@ export default function Page() {
         <p>Treść rozmów jest szyfrowana end-to-end i czytają ją tylko telefony rozmówców. Klucz jest zapisany na telefonie, więc po jego utracie starych wiadomości nie da się odzyskać.</p>
         <p>Wspólne wyjścia działają tak samo: propozycje i głosy to zaszyfrowane wiadomości. Głos widzi tylko osoba, która zaprasza.</p>
         <p>Gdy włączysz powiadomienia, telefon co jakiś czas sam pyta naszą bazę o nowe wiadomości. Nie korzystamy z powiadomień Google ani Apple.</p>
-        <p>Widzimy natomiast, kto z kim i kiedy pisze, jak długie są wiadomości oraz Twój numer, status i opis. Gdy ktoś zgłosi rozmowę, jego telefon wysyła nam jej ostatnie wiadomości w czytelnej postaci.</p>
+        <p>Widzimy natomiast, kto z kim i kiedy pisze, jak długie są wiadomości oraz Twój numer, status i opis. Gdy ktoś zgłosi rozmowę, jego telefon wysyła nam jej ostatnie wiadomości w czytelnej postaci. Zgłoszenia starsze niż rok są usuwane przy zapisie kolejnych.</p>
+        <p>Czat jest dla osób, które mają co najmniej 16 lat.</p>
       </section>
 
       <section className="notes-section">
@@ -54,8 +55,20 @@ export default function Page() {
       </section>
 
       <section className="notes-section">
+        <h2>Twoje prawa (RODO)</h2>
+        <ul>
+          <li><strong>Dostęp i przeniesienie:</strong> w menu konta pobierzesz swoje dane w pliku.</li>
+          <li><strong>Usunięcie:</strong> tam też usuniesz konto razem z danymi, od razu i bez pytania o powód. Zostają tylko zgłoszenia rozmów z Twoim numerem czatu i zgłoszoną treścią, usuwane tak, jak opisano wyżej.</li>
+          <li><strong>Poprawienie, ograniczenie i sprzeciw:</strong> możesz ich zażądać od administratora danych.</li>
+          <li><strong>Skarga:</strong> możesz ją złożyć do Prezesa Urzędu Ochrony Danych Osobowych.</li>
+        </ul>
+        <p>Dane konta przetwarzamy, bo bez nich konto nie zadziała (umowa, art. 6 ust. 1 lit. b RODO), i trzymamy je do jego usunięcia. Położenie z GPS wymaga Twojej zgody (lit. a), którą cofniesz w ustawieniach przeglądarki lub telefonu. Opinie, zgłoszenia i ochronę serwera opieramy na uzasadnionym interesie (lit. f), którym jest działająca i bezpieczna usługa.</p>
+        <p>Nie profilujemy i nie podejmujemy decyzji automatycznie.</p>
+      </section>
+
+      <section className="notes-section">
         <h2>Serwer i pamięć przeglądarki</h2>
-        <p>Strona działa na serwerach Vercel, które jak każdy serwer widzą adres IP i adres otwieranej strony. Kroje pisma podajemy sami, bez łączenia z Google.</p>
+        <p>Strona działa na serwerach Vercel, które jak każdy serwer widzą adres IP i adres otwieranej strony. Wyszukiwanie liczy się we Frankfurcie, ale Vercel to firma z USA, więc część danych technicznych może trafić poza Unię Europejską. Kroje pisma podajemy sami, bez łączenia z Google.</p>
         <p>W pamięci przeglądarki trzymamy motyw, wybrane kategorie, polubienia, logowanie i zaszyfrowane notatki z kalendarzem. Znikną, gdy wyczyścisz dane strony.</p>
       </section>
     </main>

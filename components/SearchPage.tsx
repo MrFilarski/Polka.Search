@@ -7,7 +7,7 @@ import type { Locale } from '@/lib/i18n';
 import { getTranslations } from '@/lib/i18n';
 import PolkaDotBackground from './PolkaDotBackground';
 import {
-  IconSun, IconMoon, IconPin, IconShare, IconThumbUp, IconComment,
+  IconSun, IconMoon, IconPin, IconShare, IconThumbUp,
   IconCalendar, IconStore, IconChevronLeft, IconChevronRight, IconSliders,
   IconWeatherSun, IconWeatherCloud, IconWeatherPartly, IconWeatherRain,
   IconWeatherSnow, IconWeatherThunder, IconWeatherFog,
@@ -93,22 +93,21 @@ function HeroCard({ result, onClick, liked, onLike }: { result: SearchResult; on
   return (
     <div className={`hero-card`} onClick={onClick} style={{ cursor: 'pointer' }}>
       <div className="hero-img-wrap">
-        <img src={cardImg(result)} alt={result.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+        <img src={cardImg(result)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
         <div className="hero-gradient" />
         <OpenBadge isOpen={result.isOpen} />
         {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
       </div>
       <div className="hero-body">
         <span className="cat-badge">{result.type === 'Event' ? <><IconCalendar /> Wydarzenie</> : <><IconStore /> Miejsce</>}</span>
-        <h2 className="hero-title">{result.name}</h2>
+        <h2 className="hero-title"><button className="card-open">{result.name}</button></h2>
         <p className="hero-desc">{result.description}</p>
         <div className="card-meta">
           <span style={{display:'flex',alignItems:'center',gap:4}}><IconPin /> {result.address}</span>
           <span>· {result.distance.toFixed(2)} km</span>
         </div>
         <div className="card-actions" onClick={e => e.stopPropagation()}>
-          <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike}><IconThumbUp /> {liked ? 'Lubisz' : 'Lubię'}</button>
-          <button className="action-btn"><IconComment /> Komentuj</button>
+          <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike} aria-pressed={liked}><IconThumbUp /> {liked ? 'Lubisz' : 'Lubię'}</button>
           <button className="action-btn" onClick={async () => {
             if (navigator.share) await navigator.share({ title: result.name, url: window.location.href }).catch(() => {});
             else await navigator.clipboard.writeText(`${result.name} – ${result.address}`).catch(() => {});
@@ -123,17 +122,16 @@ function GridCard({ result, onClick, liked, onLike }: { result: SearchResult; on
   return (
     <div className={`grid-card`} onClick={onClick} style={{ cursor: 'pointer' }}>
       <div className="grid-img-wrap">
-        <img src={cardImg(result)} alt={result.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+        <img src={cardImg(result)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
         <OpenBadge isOpen={result.isOpen} />
         {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
       </div>
       <div className="grid-body">
         <span className="source-label">{result.category} · {result.distance.toFixed(2)} km</span>
-        <h3 className="grid-title">{result.name}</h3>
+        <h3 className="grid-title"><button className="card-open">{result.name}</button></h3>
         <p className="grid-desc">{result.description}</p>
         <div className="card-actions small" onClick={e => e.stopPropagation()}>
-          <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike}><IconThumbUp /></button>
-          <button className="action-btn"><IconComment /></button>
+          <button className={`action-btn${liked ? ' liked' : ''}`} onClick={onLike} aria-label={`Lubię: ${result.name}`} aria-pressed={liked}><IconThumbUp /></button>
         </div>
       </div>
     </div>
@@ -145,14 +143,14 @@ function SideListCard({ result, rank, onClick }: { result: SearchResult; rank: n
     <div className="side-item" onClick={onClick} style={{ cursor: 'pointer' }}>
       <span className="side-rank">{rank}</span>
       <div className="side-body">
-        <h4 className="side-title">{result.name}</h4>
+        <h4 className="side-title"><button className="card-open">{result.name}</button></h4>
         <span className="side-meta">
           {result.isOpen !== undefined && <span className={`side-open-dot ${result.isOpen ? 'open' : 'closed'}`} />}
           {result.distance.toFixed(2)} km · {result.category}
         </span>
       </div>
       <div className="side-thumb">
-        <img src={thumbImg(result)} alt={result.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+        <img src={thumbImg(result)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
       </div>
     </div>
   );
@@ -392,8 +390,8 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
 
           {/* ── Wiersz 1: logo · pogoda · lokalizacja · GPS · theme ── */}
           <div className="nav-row1">
-            <a className="nav-logo" href="/">
-              <svg className="nav-logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+            <a className="nav-logo" href="/" aria-label="Polka.Search">
+              <svg aria-hidden="true" className="nav-logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
                 <rect width="32" height="32" rx="7" fill="#0f0f0f"/>
                 <text x="16" y="22" textAnchor="middle" fontFamily="'Inter','Segoe UI',Arial,sans-serif" fontSize="15" fontWeight="700" letterSpacing="-1" fill="#ffffff"><tspan>P</tspan><tspan fill="#e8003d">.</tspan><tspan>S</tspan></text>
               </svg>
@@ -468,7 +466,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
           {/* ── Wiersz 2: taby · EN/PL/UK · Personalizuj ── */}
           <div className="nav-row2">
             {tabsOverflow && (
-              <button className="tab-scroll-btn" onClick={() => tabsRef.current?.scrollBy({ left: -160, behavior: 'smooth' })}>
+              <button className="tab-scroll-btn" aria-label="Przewiń kategorie w lewo" onClick={() => tabsRef.current?.scrollBy({ left: -160, behavior: 'smooth' })}>
                 <IconChevronLeft />
               </button>
             )}
@@ -478,6 +476,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
                 <button
                   key={cat.label}
                   className={`nav-tab${activeTab === i ? ' active' : ''}`}
+                  aria-pressed={activeTab === i}
                   onClick={() => handleTabClick(i)}
                 >
                   {cat.label}
@@ -486,7 +485,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
             </div>
 
             {tabsOverflow && (
-              <button className="tab-scroll-btn" onClick={() => tabsRef.current?.scrollBy({ left: 160, behavior: 'smooth' })}>
+              <button className="tab-scroll-btn" aria-label="Przewiń kategorie w prawo" onClick={() => tabsRef.current?.scrollBy({ left: 160, behavior: 'smooth' })}>
                 <IconChevronRight />
               </button>
             )}
@@ -498,14 +497,14 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
             </div>
 
             <div className="personalize-wrap">
-              <button className="personalize-btn" onClick={() => setPersonalizujOpen(o => !o)}>
+              <button className="personalize-btn" aria-label="Personalizuj" aria-expanded={personalizujOpen} onClick={() => setPersonalizujOpen(o => !o)}>
                 <IconSliders /> <span className="personalize-label">Personalizuj</span>
               </button>
               {personalizujOpen && (
                 <div className="personalize-panel">
                   <div className="personalize-header">
                     <span>Wybierz tematy</span>
-                    <button className="icon-btn" onClick={() => setPersonalizujOpen(false)}>✕</button>
+                    <button className="icon-btn" aria-label="Zamknij" onClick={() => setPersonalizujOpen(false)}>✕</button>
                   </div>
                   <div className="personalize-grid">
                     {ALL_CATEGORIES.map(cat => (
@@ -556,7 +555,7 @@ export default function SearchPage({ initialResults, initialFailed, locale, defa
             <>
               <div className="primary-row">
                 <div className="primary-left">{hero && <HeroCard result={hero} onClick={() => setSelectedResult(hero)} liked={likes.has(hero.name)} onLike={() => handleLike(hero.name)} />}</div>
-                <aside className="primary-side">
+                <aside className="primary-side" tabIndex={0} aria-label="Najbliżej Ciebie">
                   <h3 className="side-heading">Najbliżej Ciebie</h3>
                   <div className="side-list-wrap">
                     {sideList.map((r, i) => <SideListCard key={i} result={r} rank={i + 1} onClick={() => setSelectedResult(r)} />)}

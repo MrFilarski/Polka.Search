@@ -27,11 +27,11 @@ export default function MonthGrid({ selected, onSelect, count = () => 0, min }: 
         <View key={w} style={{ flexDirection: 'row', gap: 4 }}>
           {grid.slice(w * 7, w * 7 + 7).map(day => {
             const n = count(day), active = day === selected, off = !!min && day < min;
-            const color = active ? c.onAccent : c.text;
+            const color = active ? c.onAccent : day.startsWith(month) ? c.text : c.text2;
             return (
               <Pressable key={day} testID={day} accessibilityRole="button" accessibilityState={{ selected: active, disabled: off }} disabled={off}
                 accessibilityLabel={`${showDay(day, LONG_DAY)}${n ? `, wydarzenia: ${n}` : ''}`} onPress={() => { onSelect(day); setMonth(day.slice(0, 7)); }}
-                style={{ flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: Math.min(c.control, 23), borderWidth: Math.max(1, c.line), borderColor: active || day === today ? c.accent : 'transparent', backgroundColor: active ? c.accent : 'transparent', opacity: off || (!active && !day.startsWith(month)) ? 0.4 : 1 }}>
+                style={{ flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: Math.min(c.control, 23), borderWidth: Math.max(1, c.line), borderColor: active || day === today ? c.accent : 'transparent', backgroundColor: active ? c.accent : 'transparent', opacity: off ? 0.4 : 1 }}>
                 <T bold={active || day === today} style={{ color }}>{Number(day.slice(8))}</T>
                 <View style={{ flexDirection: 'row', gap: 3, height: 5 }}>
                   {Array.from({ length: Math.min(n, 3) }, (_, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: active ? c.onAccent : c.dots[i % c.dots.length] }} />)}

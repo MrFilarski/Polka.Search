@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { getPlaceImage } from '@/lib/images';
 import { calendarLink } from '@/lib/calendar';
+import { useDialog } from '@/lib/useDialog';
 import { IconPin, IconShare, IconThumbUp, IconCalendar, IconClose } from './Icons';
 
 interface Props {
@@ -14,17 +15,13 @@ interface Props {
 
 export default function DetailModal({ result, onClose, onLike, liked }: Props) {
   const phone = result.phone;
+  const dialog = useDialog<HTMLDivElement>(onClose);
   const [mapOpen, setMapOpen] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
+    return () => { document.body.style.overflow = ''; };
+  }, []);
 
   const handleShare = async () => {
     const text = `${result.name} – ${result.address}`;
@@ -49,13 +46,13 @@ export default function DetailModal({ result, onClose, onLike, liked }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}><IconClose /></button>
+      <div {...dialog} aria-label={result.name} className="modal-panel" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" aria-label="Zamknij" onClick={onClose}><IconClose /></button>
 
         {/* hero image */}
         <div className="modal-hero">
           <img src={result.image ?? getPlaceImage(result.name, result.category, result.tags, 800, 400)}
-            alt={result.name} className="modal-hero-img" />
+            alt="" className="modal-hero-img" />
           <div className="modal-hero-gradient" />
           {!result.image && <span className="stock-photo-label">Zdjęcie poglądowe</span>}
           <div className="modal-hero-text">
