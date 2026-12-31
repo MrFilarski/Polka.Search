@@ -48,6 +48,12 @@
 - Format sejfu i kopii ma `v: 1`. Zmiana formatu lub `additionalData` bez migracji odcina ludzi od ich notatek
 - Z publicznych stron linkuj do nich zwykłym `<a>`, nie `<Link>`: inaczej nie zadziała CSP z `next.config.ts`
 
+## Notatki i kalendarz w telefonie (`mobile/`)
+- `mobile/src/lib/vault.ts` zapisuje kopie w tym samym formacie co strona; zgodność pilnuje `mobile/tests/vault.test.mjs`. Zmieniasz jedno, zmień drugie
+- `mobile/src/lib/private.tsx`: klucz w SecureStore, szyfrogramy w AsyncStorage. Gdy są dane, a nie ma klucza, nie twórz nowego po cichu
+- Logika kalendarza jest wspólna: `lib/calendar.ts`, importowana z `mobile/` dzięki `mobile/metro.config.js`
+- Treść powiadomienia widzi system, więc nazwa wydarzenia tylko za zgodą
+
 ## Polka.chat (`mobile/`)
 - Treść szyfruje `mobile/src/lib/chat-crypto.ts` (test: `npm test` w `mobile/`), klucze i zaufanie do nich: `chat.tsx`. Do bazy trafiają tylko szyfrogramy
 - Zmiana klucza rozmówcy zawsze wymaga zgody w aplikacji; nie przyjmuj nowego klucza po cichu

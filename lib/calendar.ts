@@ -4,6 +4,7 @@ export interface CalendarEvent {
   id: string; title: string; date: string; endDate: string; start: string; end: string;
   place: string; note: string; repeat: Repeat; until: string;
   interval?: number; skip?: string[]; // co ile powtórzeń i pominięte terminy; ustawia je tylko import
+  remind?: number; // ile minut wcześniej przypomnieć; działa tylko w aplikacji mobilnej
 }
 export type EventDraft = Omit<CalendarEvent, 'id'>;
 

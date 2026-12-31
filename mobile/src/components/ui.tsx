@@ -23,11 +23,11 @@ export function Card({ style, ...p }: ViewProps) {
   const c = useTheme();
   return <View {...p} style={[{ backgroundColor: c.card, borderColor: c.border, borderWidth: c.line, borderStyle: c.lineStyle, borderRadius: c.radius, padding: 14, gap: 6 }, style]} />;
 }
-export function Button({ title, onPress, disabled, secondary }: { title: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
+export function Button({ title, label, onPress, disabled, secondary }: { title: string; label?: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
   const c = useTheme();
   const hollow = secondary || c.outlineButtons;
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
       style={({ pressed }) => ({ backgroundColor: hollow ? c.card : c.accent, borderColor: secondary ? c.border : c.accent, borderWidth: Math.max(1, c.line), borderStyle: secondary ? c.lineStyle : 'solid', borderRadius: c.control, minHeight: 48, paddingHorizontal: 18, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.7 : 1 })}>
       <Text style={{ color: secondary ? c.text : hollow ? c.accent : c.onAccent, fontWeight: '600', fontSize: 15, textAlign: 'center', fontFamily: c.font, textTransform: c.upper ? 'uppercase' : 'none' }}>{title}</Text>
     </Pressable>

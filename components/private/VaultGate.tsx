@@ -64,7 +64,7 @@ export default function VaultGate({ app, vault, onOpen }: Props) {
     <main className="notes notes-gate">
       <h1 className="notes-logo">Polka<span>.{app}</span></h1>
       <p className="auth-hint">
-        {restored ? 'Kopia wczytana. Podaj hasło, które obowiązywało, gdy ją robiono.'
+        {restored ? 'Kopia wczytana. Podaj hasło, które obowiązywało, gdy ją robiono. Kopię z telefonu otwiera jej kod, wpisany z myślnikami.'
           : recovering ? 'Podaj kod odzyskiwania i ustaw nowe hasło.'
           : existing ? 'Podaj hasło do danych. Jest wspólne dla notatek i kalendarza.'
           : 'Notatki i kalendarz szyfrują się na tym urządzeniu i nigdzie nie są wysyłane. Ustaw jedno hasło, które je otwiera.'}

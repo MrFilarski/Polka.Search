@@ -16,6 +16,7 @@ export default function Page() {
       <section className="notes-section">
         <h2>Notatki i kalendarz</h2>
         <p>Szyfrują się na Twoim urządzeniu hasłem, którego nie znamy, i nie są nigdzie wysyłane. Nie możemy ich odczytać ani odzyskać. Jeśli stracisz hasło i kod odzyskiwania, nikt ich nie otworzy.</p>
+        <p>W aplikacji mobilnej zamiast hasła jest losowy klucz zapisany na telefonie, a dostępu pilnuje blokada ekranu. Bez kopii zapasowej wpisy znikną razem z telefonem. Przypomnienia planuje sam telefon i przechowuje ich godziny poza naszym szyfrowaniem. Nazwę wydarzenia pokażą tylko wtedy, gdy na to pozwolisz.</p>
         <p>Szyfrowania nie sprawdził jeszcze nikt niezależny.</p>
       </section>
 

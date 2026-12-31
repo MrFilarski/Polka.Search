@@ -6,7 +6,9 @@ export interface Sealed { iv: string; data: string }
 interface KeySlot extends Sealed { salt: string; iterations: number }
 export interface Vault { v: 1; password: KeySlot; recovery: KeySlot }
 
-const ITERATIONS = 600_000; // zalecenie OWASP dla PBKDF2-SHA256
+// Hasło: zalecenie OWASP dla PBKDF2-SHA256. Kod ma 160 losowych bitów, więc nie da się go zgadnąć,
+// a mała liczba powtórzeń pozwala otworzyć kopię w aplikacji mobilnej, gdzie PBKDF2 jest bardzo wolne.
+const ITERATIONS = { password: 600_000, recovery: 1000 };
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 znaki, bez mylących 0/O i 1/I
 
 const toBase64 = (b: Uint8Array) => {
@@ -41,8 +43,8 @@ const slotSecret = (slot: Slot, secret: string) => slot === 'recovery' ? normali
 
 async function makeSlot(slot: Slot, secret: string, raw: Uint8Array<ArrayBuffer>): Promise<KeySlot> {
   const salt = random(16);
-  const key = await deriveKey(slotSecret(slot, secret), salt, ITERATIONS);
-  return { ...(await seal(key, raw, `polka-notes:${slot}`)), salt: toBase64(salt), iterations: ITERATIONS };
+  const key = await deriveKey(slotSecret(slot, secret), salt, ITERATIONS[slot]);
+  return { ...(await seal(key, raw, `polka-notes:${slot}`)), salt: toBase64(salt), iterations: ITERATIONS[slot] };
 }
 
 async function openSlot(vault: Vault, slot: Slot, secret: string) {
